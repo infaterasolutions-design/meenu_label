@@ -40,9 +40,9 @@
   },
   "order": [
     "hero",
+    "collection",
     "campaign_edit",
     "craftsmanship",
-    "collection",
     "bespoke_atelier",
     "values",
     "founder"

@@ -26,7 +26,7 @@
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
-    object-position: center 25% !important;
+    object-position: center 20% !important;
     transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
   .campaign-hero-card:hover .campaign-hero-img {
@@ -39,7 +39,7 @@
       180deg,
       rgba(0, 0, 0, 0.08) 0%,
       rgba(0, 0, 0, 0.15) 50%,
-      rgba(0, 0, 0, 0.72) 80%,
+      rgba(0, 0, 0, 0.74) 80%,
       rgba(0, 0, 0, 0.94) 100%
     ) !important;
   }
@@ -62,7 +62,7 @@
     margin-bottom: 18px !important;
     display: flex !important;
     align-items: center !important;
-    gap: 12px !important;
+    gap: 10px !important;
     flex-wrap: wrap !important;
   }
   .campaign-price {
@@ -74,6 +74,26 @@
     font-size: 14px !important;
     color: rgba(255, 255, 255, 0.55) !important;
     text-decoration: line-through !important;
+  }
+  .campaign-discount-pill {
+    font-size: 11px !important;
+    background: rgba(37, 211, 102, 0.2) !important;
+    color: #25D366 !important;
+    padding: 2px 8px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    white-space: nowrap !important;
+  }
+  .campaign-bf-pill {
+    font-size: 10.5px !important;
+    background: rgba(232, 211, 185, 0.18) !important;
+    color: #E8D3B9 !important;
+    border: 1px solid rgba(232, 211, 185, 0.4) !important;
+    padding: 2px 8px !important;
+    border-radius: 12px !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap !important;
   }
   .campaign-hero-actions {
     display: flex !important;
@@ -93,7 +113,9 @@
     text-transform: uppercase !important;
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: center !important;
     gap: 8px !important;
+    white-space: nowrap !important;
     cursor: pointer !important;
     transition: all 0.2s ease !important;
     text-decoration: none !important;
@@ -113,6 +135,11 @@
     font-weight: 600 !important;
     letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 6px !important;
+    white-space: nowrap !important;
     cursor: pointer !important;
     backdrop-filter: blur(8px) !important;
     transition: all 0.2s ease !important;
@@ -149,7 +176,7 @@
     width: 100% !important;
     height: 100% !important;
     object-fit: cover !important;
-    object-position: center 25% !important;
+    object-position: center 20% !important;
     transition: transform 0.7s cubic-bezier(0.16, 1, 0.3, 1) !important;
   }
   .campaign-sub-card:hover .campaign-sub-img {
@@ -162,7 +189,7 @@
       180deg,
       rgba(0, 0, 0, 0.05) 0%,
       rgba(0, 0, 0, 0.2) 40%,
-      rgba(0, 0, 0, 0.75) 80%,
+      rgba(0, 0, 0, 0.78) 80%,
       rgba(0, 0, 0, 0.94) 100%
     ) !important;
   }
@@ -182,12 +209,25 @@
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
+    gap: 10px !important;
+    flex-wrap: wrap !important;
     margin-top: 10px !important;
+  }
+  .campaign-sub-prices {
+    display: flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    flex-wrap: wrap !important;
   }
   .campaign-sub-price {
     font-size: 15px !important;
     font-weight: 700 !important;
     color: #FFFFFF !important;
+  }
+  .campaign-sub-mrp {
+    font-size: 11px !important;
+    color: rgba(255, 255, 255, 0.55) !important;
+    text-decoration: line-through !important;
   }
   .btn-campaign-sub {
     background: #FFFFFF !important;
@@ -202,6 +242,7 @@
     display: inline-flex !important;
     align-items: center !important;
     gap: 6px !important;
+    white-space: nowrap !important;
     cursor: pointer !important;
     transition: background 0.15s !important;
     text-decoration: none !important;
@@ -217,21 +258,117 @@
       gap: 18px !important;
     }
     .campaign-hero-card {
-      min-height: 480px !important;
+      min-height: 460px !important;
     }
     .campaign-hero-content {
-      padding: 24px 20px !important;
+      padding: 24px 18px !important;
+    }
+    .campaign-hero-actions {
+      gap: 8px !important;
+    }
+    .btn-campaign-primary,
+    .btn-campaign-secondary {
+      padding: 11px 15px !important;
+      font-size: 11px !important;
     }
     .campaign-sub-card {
       min-height: 260px !important;
     }
     .campaign-sub-content {
-      padding: 20px 20px !important;
+      padding: 20px 18px !important;
     }
   }
 </style>
 
-<section class="campaign-edit-section">
+{%- assign c_coupon_code = settings.featured_coupon_code | default: 'BF25' | strip | upcase -%}
+{%- assign c_coupon_pct = settings.featured_coupon_percent | default: 25 | plus: 0 -%}
+{%- assign c_mult = 100 | minus: c_coupon_pct -%}
+
+{%- comment -%} Resolve live Shopify products cleanly for Cards 1, 2, 3 {%- endcomment -%}
+{%- assign c1_prod = section.settings.card1_product | default: all_products['the-royal-wine-chanderi-festive-suit'] -%}
+{%- assign c1_url = '/products/the-royal-wine-chanderi-festive-suit' -%}
+{%- assign c1_title = 'The Royal Wine Chanderi Festive Suit' -%}
+{%- assign c1_price_str = '₹2,799' -%}
+{%- assign c1_mrp_str = '₹4,499' -%}
+{%- assign c1_savings = 38 -%}
+{%- assign c1_bf_str = '' -%}
+{%- if c1_prod != blank and c1_prod.id != blank -%}
+  {%- assign c1_url = c1_prod.url -%}
+  {%- assign c1_title = c1_prod.title -%}
+  {%- assign c1_price_str = c1_prod.price | money_without_trailing_zeros -%}
+  {%- if c1_prod.compare_at_price > c1_prod.price -%}
+    {%- assign c1_mrp_str = c1_prod.compare_at_price | money_without_trailing_zeros -%}
+    {%- assign c1_savings = c1_prod.compare_at_price | minus: c1_prod.price | times: 100.0 | divided_by: c1_prod.compare_at_price | round -%}
+  {%- else -%}
+    {%- assign c1_mrp_str = '' -%}
+    {%- assign c1_savings = 0 -%}
+  {%- endif -%}
+  {%- if c_coupon_code != blank and c_coupon_pct > 0 -%}
+    {%- assign c1_bf_rupees = c1_prod.price | divided_by: 100.0 | times: c_mult | divided_by: 100.0 | round -%}
+    {%- assign c1_bf_str = c1_bf_rupees | times: 100 | money_without_trailing_zeros -%}
+  {%- endif -%}
+{%- else -%}
+  {%- if section.settings.card1_url != blank and section.settings.card1_url != '#' and section.settings.card1_url != '/collections/all' -%}
+    {%- unless section.settings.card1_url contains 'jaipur-chanderi-silk-festive-suit' -%}
+      {%- assign c1_url = section.settings.card1_url -%}
+    {%- endunless -%}
+  {%- endif -%}
+  {%- if section.settings.card1_title != blank -%}
+    {%- unless section.settings.card1_title contains 'Jaipur' -%}
+      {%- assign c1_title = section.settings.card1_title -%}
+    {%- endunless -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign c2_prod = section.settings.card2_product | default: all_products['mustard-crepe-angrakha-co-ord-set'] -%}
+{%- assign c2_url = '/products/mustard-crepe-angrakha-co-ord-set' -%}
+{%- assign c2_title = 'The Gulzar Angrakha Crepe Silk Set' -%}
+{%- assign c2_price_str = '₹2,399' -%}
+{%- assign c2_mrp_str = '₹3,799' -%}
+{%- assign c2_savings = 37 -%}
+{%- assign c2_bf_str = '' -%}
+{%- if c2_prod != blank and c2_prod.id != blank -%}
+  {%- assign c2_url = c2_prod.url -%}
+  {%- assign c2_title = c2_prod.title -%}
+  {%- assign c2_price_str = c2_prod.price | money_without_trailing_zeros -%}
+  {%- if c2_prod.compare_at_price > c2_prod.price -%}
+    {%- assign c2_mrp_str = c2_prod.compare_at_price | money_without_trailing_zeros -%}
+    {%- assign c2_savings = c2_prod.compare_at_price | minus: c2_prod.price | times: 100.0 | divided_by: c2_prod.compare_at_price | round -%}
+  {%- else -%}
+    {%- assign c2_mrp_str = '' -%}
+    {%- assign c2_savings = 0 -%}
+  {%- endif -%}
+  {%- if c_coupon_code != blank and c_coupon_pct > 0 -%}
+    {%- assign c2_bf_rupees = c2_prod.price | divided_by: 100.0 | times: c_mult | divided_by: 100.0 | round -%}
+    {%- assign c2_bf_str = c2_bf_rupees | times: 100 | money_without_trailing_zeros -%}
+  {%- endif -%}
+{%- endif -%}
+
+{%- assign c3_prod = section.settings.card3_product | default: all_products['white-porcelain-floral-wrap-dress'] -%}
+{%- assign c3_url = '/products/white-porcelain-floral-wrap-dress' -%}
+{%- assign c3_title = 'The White Porcelain Floral Wrap Dress' -%}
+{%- assign c3_price_str = '₹2,399' -%}
+{%- assign c3_mrp_str = '₹3,799' -%}
+{%- assign c3_savings = 37 -%}
+{%- assign c3_bf_str = '' -%}
+{%- if c3_prod != blank and c3_prod.id != blank -%}
+  {%- assign c3_url = c3_prod.url -%}
+  {%- assign c3_title = c3_prod.title -%}
+  {%- assign c3_price_str = c3_prod.price | money_without_trailing_zeros -%}
+  {%- if c3_prod.compare_at_price > c3_prod.price -%}
+    {%- assign c3_mrp_str = c3_prod.compare_at_price | money_without_trailing_zeros -%}
+    {%- assign c3_savings = c3_prod.compare_at_price | minus: c3_prod.price | times: 100.0 | divided_by: c3_prod.compare_at_price | round -%}
+  {%- else -%}
+    {%- assign c3_mrp_str = '' -%}
+    {%- assign c3_savings = 0 -%}
+  {%- endif -%}
+  {%- if c_coupon_code != blank and c_coupon_pct > 0 -%}
+    {%- assign c3_bf_rupees = c3_prod.price | divided_by: 100.0 | times: c_mult | divided_by: 100.0 | round -%}
+    {%- assign c3_bf_str = c3_bf_rupees | times: 100 | money_without_trailing_zeros -%}
+  {%- endif -%}
+{%- endif -%}
+
+<section class="campaign-edit-section" id="campaign-edit">
   <div class="campaign-header">
     <span class="campaign-eyebrow">{{ section.settings.eyebrow | default: 'Atelier Capsule 01 &bull; Editorial Lookbook' }}</span>
     <h2 class="campaign-title">
@@ -240,74 +377,38 @@
     <p class="campaign-sub">{{ section.settings.subheading | default: "Curated silhouettes styled in natural daylight across Chandigarh's iconic verandahs and promenades." }}</p>
   </div>
 
-  {%- comment -%} Determine safe functional links with zero 404s {%- endcomment -%}
-  {%- assign card1_url = section.settings.card1_url -%}
-  {%- if section.settings.card1_product != blank -%}
-    {%- assign card1_url = section.settings.card1_product.url -%}
-  {%- endif -%}
-  {%- if card1_url == blank or card1_url == '#' or card1_url contains 'jaipur-chanderi-silk-festive-suit' or card1_url == '/collections/all' -%}
-    {%- assign card1_url = '/products/the-royal-wine-chanderi-festive-suit' -%}
-  {%- endif -%}
-
-  {%- assign card1_title = section.settings.card1_title -%}
-  {%- if card1_title == blank or card1_title contains 'Jaipur' -%}
-    {%- assign card1_title = 'The Royal Wine Chanderi Festive Suit' -%}
-  {%- endif -%}
-
-  {%- assign card1_price = section.settings.card1_price -%}
-  {%- if card1_price == blank or card1_price contains '2,299' -%}
-    {%- assign card1_price = '&#8377;2,799' -%}
-  {%- endif -%}
-
-  {%- assign card1_mrp = section.settings.card1_mrp -%}
-  {%- if card1_mrp == blank or card1_mrp contains '3,699' -%}
-    {%- assign card1_mrp = '&#8377;4,499' -%}
-  {%- endif -%}
-
-  {%- assign card2_url = section.settings.card2_url -%}
-  {%- if section.settings.card2_product != blank -%}
-    {%- assign card2_url = section.settings.card2_product.url -%}
-  {%- endif -%}
-  {%- if card2_url == blank or card2_url == '#' -%}
-    {%- assign card2_url = '/collections/co-ord-sets' -%}
-  {%- endif -%}
-
-  {%- assign card2_title = section.settings.card2_title | default: 'Mustard Crepe Angrakha Co-ord' -%}
-
-  {%- assign card3_url = section.settings.card3_url -%}
-  {%- if section.settings.card3_product != blank -%}
-    {%- assign card3_url = section.settings.card3_product.url -%}
-  {%- endif -%}
-  {%- if card3_url == blank or card3_url == '#' -%}
-    {%- assign card3_url = '/collections/dresses' -%}
-  {%- endif -%}
-
-  {%- assign card3_title = section.settings.card3_title | default: 'White Porcelain Floral Wrap Dress' -%}
-
   <div class="campaign-grid">
-    <!-- Left Main Feature (58%): The Royal Wine Chanderi Festive Suit (SKU: JAB26ST05010) -->
-    <div class="campaign-hero-card" onclick="window.location.href='{{ card1_url }}'">
+    <!-- Left Main Feature (58%): The Royal Wine Chanderi Festive Suit -->
+    <div class="campaign-hero-card" onclick="window.location.href='{{ c1_url }}'">
       {%- if section.settings.card1_image != blank -%}
-        <img src="{{ section.settings.card1_image | img_url: '1200x' }}" alt="{{ card1_title | escape }}" class="campaign-hero-img" loading="lazy">
+        <img src="{{ section.settings.card1_image | image_url: width: 1200 }}" alt="{{ c1_title | escape }}" class="campaign-hero-img" loading="lazy">
       {%- else -%}
-        <img src="{{ 'campaign_cafe.jpg' | asset_url }}" alt="{{ card1_title | escape }}" class="campaign-hero-img" loading="lazy">
+        <img src="{{ 'campaign_cafe.jpg' | asset_url }}" alt="{{ c1_title | escape }}" class="campaign-hero-img" loading="lazy">
       {%- endif -%}
       <div class="campaign-hero-vignette"></div>
       <div class="campaign-hero-content">
-        <h3 class="campaign-hero-name">{{ card1_title }}</h3>
+        <h3 class="campaign-hero-name">{{ c1_title }}</h3>
         <div class="campaign-hero-meta">
-          <span class="campaign-price">{{ card1_price }}</span>
-          <span class="campaign-mrp">{{ card1_mrp }}</span>
-          <span style="font-size:11px; background:rgba(37,211,102,0.2); color:#25D366; padding:2px 8px; border-radius:12px; font-weight:700;">{{ section.settings.card1_discount | default: '38% OFF' }}</span>
+          <span class="campaign-price">{{ c1_price_str }}</span>
+          {%- if c1_mrp_str != blank -%}
+            <span class="campaign-mrp">{{ c1_mrp_str }}</span>
+          {%- endif -%}
+          {%- if c1_savings > 0 -%}
+            <span class="campaign-discount-pill">{{ c1_savings }}% OFF</span>
+          {%- endif -%}
+          {%- if c1_bf_str != blank -%}
+            <span class="campaign-bf-pill">CODE {{ c_coupon_code }}: {{ c1_bf_str }}</span>
+          {%- endif -%}
           <span style="font-size:12px; color:rgba(255,255,255,0.7);">&bull; {{ section.settings.card1_fabric | default: 'Handcrafted Chanderi &amp; Zari' }}</span>
         </div>
         <div class="campaign-hero-actions" onclick="event.stopPropagation()">
-          <a href="{{ card1_url }}" class="btn-campaign-primary">
+          <a href="{{ c1_url }}" class="btn-campaign-primary">
             <span>SHOP SILHOUETTE</span>
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </a>
-          <a href="{{ card1_url }}" class="btn-campaign-secondary">
-            EXPLORE SUITS &rarr;
+          <a href="/collections/festive-suits" class="btn-campaign-secondary">
+            <span>EXPLORE SUITS</span>
+            <span aria-hidden="true">&rarr;</span>
           </a>
         </div>
       </div>
@@ -315,23 +416,31 @@
 
     <!-- Right Stack (42%): 2 Companion Silhouettes -->
     <div class="campaign-stack">
-      <!-- Top Right Card: Mustard Crepe Angrakha Co-ord Set (SKU: SET974) -->
-      <div class="campaign-sub-card" onclick="window.location.href='{{ card2_url }}'">
+      <!-- Top Right Card: The Gulzar Angrakha Crepe Silk Set (Mustard Angrakha at Sukhna Lake) -->
+      <div class="campaign-sub-card" onclick="window.location.href='{{ c2_url }}'">
         {%- if section.settings.card2_image != blank -%}
-          <img src="{{ section.settings.card2_image | img_url: '800x' }}" alt="{{ card2_title | escape }}" class="campaign-sub-img" loading="lazy">
+          <img src="{{ section.settings.card2_image | image_url: width: 800 }}" alt="{{ c2_title | escape }}" class="campaign-sub-img" loading="lazy">
         {%- else -%}
-          <img src="{{ 'campaign_sukhna.jpg' | asset_url }}" alt="{{ card2_title | escape }}" class="campaign-sub-img" loading="lazy">
+          <img src="{{ 'campaign_sukhna.jpg' | asset_url }}" alt="{{ c2_title | escape }}" class="campaign-sub-img" loading="lazy">
         {%- endif -%}
         <div class="campaign-sub-vignette"></div>
         <div class="campaign-sub-content">
-          <h4 class="campaign-sub-name">{{ card2_title }}</h4>
+          <h4 class="campaign-sub-name">{{ c2_title }}</h4>
           <p style="font-size:12px; color:rgba(255,255,255,0.75); margin:0 0 8px;">Gold Gota Trim with Side Tie-Up Tassels</p>
           <div class="campaign-sub-meta" onclick="event.stopPropagation()">
-            <div>
-              <span class="campaign-sub-price">{{ section.settings.card2_price | default: '&#8377;1,699' }}</span>
-              <span style="font-size:11px; color:rgba(255,255,255,0.5); text-decoration:line-through; margin-left:6px;">{{ section.settings.card2_mrp | default: '&#8377;2,799' }}</span>
+            <div class="campaign-sub-prices">
+              <span class="campaign-sub-price">{{ c2_price_str }}</span>
+              {%- if c2_mrp_str != blank -%}
+                <span class="campaign-sub-mrp">{{ c2_mrp_str }}</span>
+              {%- endif -%}
+              {%- if c2_savings > 0 -%}
+                <span class="campaign-discount-pill">{{ c2_savings }}% OFF</span>
+              {%- endif -%}
+              {%- if c2_bf_str != blank -%}
+                <span class="campaign-bf-pill">{{ c_coupon_code }}: {{ c2_bf_str }}</span>
+              {%- endif -%}
             </div>
-            <a href="{{ card2_url }}" class="btn-campaign-sub">
+            <a href="{{ c2_url }}" class="btn-campaign-sub">
               <span>SHOP LOOK</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </a>
@@ -339,23 +448,31 @@
         </div>
       </div>
 
-      <!-- Bottom Right Card: White Porcelain Floral Wrap Dress (SKU: JNE4046) -->
-      <div class="campaign-sub-card" onclick="window.location.href='{{ card3_url }}'">
+      <!-- Bottom Right Card: The White Porcelain Floral Wrap Dress (White & Blue Floral Balcony) -->
+      <div class="campaign-sub-card" onclick="window.location.href='{{ c3_url }}'">
         {%- if section.settings.card3_image != blank -%}
-          <img src="{{ section.settings.card3_image | img_url: '800x' }}" alt="{{ card3_title | escape }}" class="campaign-sub-img" loading="lazy">
+          <img src="{{ section.settings.card3_image | image_url: width: 800 }}" alt="{{ c3_title | escape }}" class="campaign-sub-img" loading="lazy">
         {%- else -%}
-          <img src="{{ 'campaign_balcony.jpg' | asset_url }}" alt="{{ card3_title | escape }}" class="campaign-sub-img" loading="lazy">
+          <img src="{{ 'campaign_balcony.jpg' | asset_url }}" alt="{{ c3_title | escape }}" class="campaign-sub-img" loading="lazy">
         {%- endif -%}
         <div class="campaign-sub-vignette"></div>
         <div class="campaign-sub-content">
-          <h4 class="campaign-sub-name">{{ card3_title }}</h4>
+          <h4 class="campaign-sub-name">{{ c3_title }}</h4>
           <p style="font-size:12px; color:rgba(255,255,255,0.75); margin:0 0 8px;">Featherlight Georgette with Circular Waist Belt</p>
           <div class="campaign-sub-meta" onclick="event.stopPropagation()">
-            <div>
-              <span class="campaign-sub-price">{{ section.settings.card3_price | default: '&#8377;1,599' }}</span>
-              <span style="font-size:11px; color:rgba(255,255,255,0.5); text-decoration:line-through; margin-left:6px;">{{ section.settings.card3_mrp | default: '&#8377;2,599' }}</span>
+            <div class="campaign-sub-prices">
+              <span class="campaign-sub-price">{{ c3_price_str }}</span>
+              {%- if c3_mrp_str != blank -%}
+                <span class="campaign-sub-mrp">{{ c3_mrp_str }}</span>
+              {%- endif -%}
+              {%- if c3_savings > 0 -%}
+                <span class="campaign-discount-pill">{{ c3_savings }}% OFF</span>
+              {%- endif -%}
+              {%- if c3_bf_str != blank -%}
+                <span class="campaign-bf-pill">{{ c_coupon_code }}: {{ c3_bf_str }}</span>
+              {%- endif -%}
             </div>
-            <a href="{{ card3_url }}" class="btn-campaign-sub">
+            <a href="{{ c3_url }}" class="btn-campaign-sub">
               <span>SHOP LOOK</span>
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
             </a>
@@ -380,7 +497,7 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "THE CAMPAIGN EDIT: EFFORTLESS CHANDIGARH MORNINGS TO REGAL EVENINGS"
+      "default": "THE CAMPAIGN EDIT: EFFORTLESS CHANDIGARH MORNINGS TO <span class=\"accent\">REGAL EVENINGS</span>"
     },
     {
       "type": "textarea",
@@ -395,7 +512,7 @@
     {
       "type": "product",
       "id": "card1_product",
-      "label": "Card 1 Linked Product (Overrides URL)"
+      "label": "Card 1 Linked Product (Dynamically syncs title & price)"
     },
     {
       "type": "image_picker",
@@ -405,31 +522,30 @@
     {
       "type": "url",
       "id": "card1_url",
-      "label": "Card 1 Link URL (Fallback)",
-      "default": "/products/the-royal-wine-chanderi-festive-suit"
+      "label": "Card 1 Link URL (Fallback)"
     },
     {
       "type": "text",
       "id": "card1_title",
-      "label": "Card 1 Title",
+      "label": "Card 1 Title (Fallback)",
       "default": "The Royal Wine Chanderi Festive Suit"
     },
     {
       "type": "text",
       "id": "card1_price",
-      "label": "Card 1 Price",
+      "label": "Card 1 Price (Fallback)",
       "default": "₹2,799"
     },
     {
       "type": "text",
       "id": "card1_mrp",
-      "label": "Card 1 Compare MRP",
+      "label": "Card 1 Compare MRP (Fallback)",
       "default": "₹4,499"
     },
     {
       "type": "text",
       "id": "card1_discount",
-      "label": "Card 1 Discount Badge",
+      "label": "Card 1 Discount Badge (Fallback)",
       "default": "38% OFF"
     },
     {
@@ -455,26 +571,25 @@
     {
       "type": "url",
       "id": "card2_url",
-      "label": "Card 2 Link URL (Fallback)",
-      "default": "/collections/co-ord-sets"
+      "label": "Card 2 Link URL (Fallback)"
     },
     {
       "type": "text",
       "id": "card2_title",
-      "label": "Card 2 Title",
-      "default": "Mustard Crepe Angrakha Co-ord"
+      "label": "Card 2 Title (Fallback)",
+      "default": "The Gulzar Angrakha Crepe Silk Set"
     },
     {
       "type": "text",
       "id": "card2_price",
-      "label": "Card 2 Price",
-      "default": "₹1,699"
+      "label": "Card 2 Price (Fallback)",
+      "default": "₹2,399"
     },
     {
       "type": "text",
       "id": "card2_mrp",
-      "label": "Card 2 Compare MRP",
-      "default": "₹2,799"
+      "label": "Card 2 Compare MRP (Fallback)",
+      "default": "₹3,799"
     },
     {
       "type": "header",
@@ -493,26 +608,25 @@
     {
       "type": "url",
       "id": "card3_url",
-      "label": "Card 3 Link URL (Fallback)",
-      "default": "/collections/dresses"
+      "label": "Card 3 Link URL (Fallback)"
     },
     {
       "type": "text",
       "id": "card3_title",
-      "label": "Card 3 Title",
-      "default": "White Porcelain Floral Wrap Dress"
+      "label": "Card 3 Title (Fallback)",
+      "default": "The White Porcelain Floral Wrap Dress"
     },
     {
       "type": "text",
       "id": "card3_price",
-      "label": "Card 3 Price",
-      "default": "₹1,599"
+      "label": "Card 3 Price (Fallback)",
+      "default": "₹2,399"
     },
     {
       "type": "text",
       "id": "card3_mrp",
-      "label": "Card 3 Compare MRP",
-      "default": "₹2,599"
+      "label": "Card 3 Compare MRP (Fallback)",
+      "default": "₹3,799"
     }
   ],
   "presets": [

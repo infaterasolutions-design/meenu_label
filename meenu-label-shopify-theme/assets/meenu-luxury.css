@@ -4151,12 +4151,26 @@
        COMPLETE MOBILE-FRIENDLY RESPONSIVE SYSTEM (< 768px & < 480px)
        ======================================================== */
     @media (max-width: 768px) {
-      /* Floating Concierge on Mobile */
-      .floating-wa-concierge {
-        bottom: 18px;
-        right: 16px;
-        padding: 8px 12px 8px 8px;
+      /* Floating Concierge Compact Icon-Only Circle on Mobile */
+      body:not(.template-product) .floating-wa-concierge {
+        bottom: 14px !important;
+        right: 14px !important;
+        padding: 8px !important;
+        width: 48px !important;
+        height: 48px !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
         box-shadow: 0 6px 20px rgba(15, 56, 32, 0.35);
+      }
+      body.template-product .floating-wa-concierge {
+        padding: 8px !important;
+        width: 48px !important;
+        height: 48px !important;
+        border-radius: 50% !important;
+        justify-content: center !important;
+      }
+      .wa-concierge-badge {
+        display: none !important;
       }
       .wa-concierge-icon-wrap {
         width: 32px;
@@ -4166,17 +4180,11 @@
         width: 19px;
         height: 19px;
       }
-      .wa-concierge-title {
-        font-size: 11.5px;
-      }
-      .wa-concierge-status {
-        font-size: 9px;
-      }
 
       /* Header & Announcement */
       .announcement-bar {
         font-size: 10.5px !important;
-        padding: 7px 12px !important;
+        padding: 6px 10px !important;
         line-height: 1.35;
       }
       .header-bar {
@@ -4194,11 +4202,12 @@
         height: 20px !important;
       }
 
-      /* Hero Section on Mobile */
+      /* Hero Section on Mobile: Exact 4:5 Framing Without Top-Edge Crop */
       .snitch-hero-viewport {
-        height: 68vh !important;
-        min-height: 440px !important;
-        max-height: 580px !important;
+        aspect-ratio: 4 / 5 !important;
+        height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
       }
       .snitch-hero-content {
         bottom: 36px !important;
@@ -5488,10 +5497,9 @@
       }
 
       /* Floating Concierge safe positioning */
-      .floating-wa-concierge {
+      body:not(.template-product) .floating-wa-concierge {
         right: 14px !important;
-        bottom: 16px !important;
-        max-width: calc(100vw - 28px) !important;
+        bottom: 14px !important;
       }
       .wa-concierge-ping {
         display: none !important; /* Eliminate ping transform box overflow */
@@ -5517,6 +5525,8 @@
       display: flex !important;
       justify-content: space-between !important;
       align-items: flex-end !important;
+      flex-wrap: wrap !important;
+      gap: 6px 16px !important;
       margin-bottom: 20px !important;
       padding-bottom: 12px !important;
       border-bottom: 1px solid #F0EAE1 !important;
@@ -5703,11 +5713,20 @@
         border-radius: 8px !important;
       }
       .crosssell-header {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 5px !important;
         margin-bottom: 14px !important;
-        padding-bottom: 8px !important;
+        padding-bottom: 10px !important;
+      }
+      .crosssell-scarcity {
+        font-size: 11px !important;
+        line-height: 1.4 !important;
+        display: block !important;
       }
       .crosssell-title {
-        font-size: 18px !important;
+        font-size: 19px !important;
+        line-height: 1.25 !important;
       }
       .crosssell-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -6126,9 +6145,10 @@
 }
 @media (max-width: 768px) {
   .snitch-hero-viewport {
-    height: calc(100vw * 1.25) !important;
-    min-height: 440px !important;
-    max-height: 600px !important;
+    aspect-ratio: 4 / 5 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     width: 100% !important;
     max-width: 100% !important;
   }
@@ -6137,19 +6157,23 @@
   }
   .snitch-slide.snitch-slide-hero1 {
     background-image: url('banner_black_friday_mob.jpg') !important;
-    background-position: center center !important;
+    background-size: cover !important;
+    background-position: center top !important;
   }
   .snitch-slide.snitch-slide-hero2 {
     background-image: url('banner_grace_in_every_drape_mob.jpg') !important;
-    background-position: center center !important;
+    background-size: cover !important;
+    background-position: center top !important;
   }
   .snitch-slide.snitch-slide-hero3 {
     background-image: url('banner_everyday_dresses_mob.jpg') !important;
-    background-position: center center !important;
+    background-size: cover !important;
+    background-position: center top !important;
   }
   .snitch-slide.snitch-slide-hero4 {
     background-image: url('banner_chic_yellow_coord_mob.jpg') !important;
-    background-position: center center !important;
+    background-size: cover !important;
+    background-position: center top !important;
   }
   .snitch-slide.snitch-slide-maroon {
     background-position: center center !important;
@@ -8409,6 +8433,101 @@ html, body {
 @media (max-width: 480px) {
   .cart-drawer-goal-wrap {
     padding: 10px 14px;
+  }
+}
+
+/* Quick Horizontally Scrollable Category Strip Below Header */
+.quick-category-strip {
+  width: 100%;
+  background: #FAF8F5;
+  border-top: 1px solid #EFEAE2;
+  border-bottom: 1px solid #E8E2D8;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+}
+.quick-category-track {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 8px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.quick-category-track::-webkit-scrollbar {
+  display: none;
+}
+.quick-cat-pill {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 1px solid #E8E2D8;
+  color: #141210;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-decoration: none;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+.quick-cat-pill:hover {
+  border-color: #141210;
+  background: #F3EFE8;
+}
+.quick-cat-pill.is-active {
+  background: #141210;
+  border-color: #141210;
+  color: #FAF8F5;
+}
+.quick-cat-pill.quick-cat-bespoke {
+  border-color: rgba(158, 125, 71, 0.55);
+  color: #7D5E2D;
+}
+.quick-cat-pill.quick-cat-bespoke.is-active {
+  background: #9E7D47;
+  border-color: #9E7D47;
+  color: #FFFFFF;
+}
+@media (max-width: 768px) {
+  .quick-category-track {
+    justify-content: flex-start;
+    padding: 7px 14px;
+    gap: 7px;
+  }
+  .quick-cat-pill {
+    padding: 5px 12px;
+    font-size: 10.5px;
+  }
+}
+
+/* Product Card Promo Net Price Clarifier */
+.card-bf-net-tag {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #F0FDF4;
+  border: 1px solid #BBF7D0;
+  color: #2B6E44;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  font-variant-numeric: lining-nums proportional-nums;
+}
+.card-bf-net-tag strong {
+  font-weight: 700;
+  color: #1B4D30;
+}
+@media (max-width: 480px) {
+  .card-bf-net-tag {
+    font-size: 9.8px;
+    padding: 2px 6px;
   }
 }
 

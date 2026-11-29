@@ -1,4 +1,26 @@
+{%- assign show_bf = section.settings.show_black_friday_slide -%}
+{%- if show_bf == nil -%}
+  {%- assign show_bf = true -%}
+{%- endif -%}
+{%- assign slide_count = 3 -%}
+{%- if show_bf -%}
+  {%- assign slide_count = 4 -%}
+{%- endif -%}
+{%- assign track_width_pct = slide_count | times: 100 -%}
+{%- assign slide_width_pct = 100.0 | divided_by: slide_count -%}
+
 <style>
+.sr-only-heading {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
 .snitch-hero-viewport {
   touch-action: pan-y pinch-zoom !important;
   cursor: grab;
@@ -12,15 +34,54 @@
 }
 .snitch-track {
   display: flex !important;
-  width: 400% !important;
+  width: {{ track_width_pct }}% !important;
   height: 100% !important;
   transition: transform 0.38s cubic-bezier(0.25, 1, 0.5, 1);
   will-change: transform;
 }
 .snitch-slide {
+  width: {{ slide_width_pct }}% !important;
+  flex: 0 0 {{ slide_width_pct }}% !important;
+  position: relative !important;
   user-select: none !important;
   -webkit-user-drag: none !important;
 }
+.hero-cta-wrap {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 34px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+}
+.hero-cta-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #FAF8F5 0%, #E8D3B9 100%);
+  color: #141210;
+  border: 1px solid #FAF8F5;
+  border-radius: 999px;
+  padding: 11px 26px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.hero-cta-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+}
+
 @media (min-width: 769px) {
   .snitch-hero-viewport {
     width: 100% !important;
@@ -31,16 +92,41 @@
 }
 @media (max-width: 768px) {
   .snitch-hero-viewport {
-    height: calc(100vw * 1.25) !important;
-    min-height: 440px !important;
-    max-height: 600px !important;
+    aspect-ratio: 4 / 5 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
     width: 100% !important;
     max-width: 100% !important;
   }
   .slider-chevron { display: none !important; }
   .snitch-slide.snitch-slide-hero1 {
     background-image: url('{{ "banner_black_friday_mob.jpg" | asset_url }}') !important;
-    background-position: center center !important;
+    background-size: cover !important;
+    background-position: center top !important;
+  }
+  .snitch-slide.snitch-slide-hero2 {
+    background-image: url('{{ "banner_grace_in_every_drape_mob.jpg" | asset_url }}') !important;
+    background-size: cover !important;
+    background-position: center top !important;
+  }
+  .snitch-slide.snitch-slide-hero3 {
+    background-image: url('{{ "banner_everyday_dresses_mob.jpg" | asset_url }}') !important;
+    background-size: cover !important;
+    background-position: center top !important;
+  }
+  .snitch-slide.snitch-slide-hero4 {
+    background-image: url('{{ "banner_chic_yellow_coord_mob.jpg" | asset_url }}') !important;
+    background-size: cover !important;
+    background-position: center top !important;
+  }
+  .hero-cta-wrap {
+    bottom: 22px;
+  }
+  .hero-cta-pill {
+    padding: 9px 20px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
   }
 }
 .slider-dots-wrap {
@@ -61,22 +147,39 @@
 }
 </style>
 <section class="snitch-hero-section">
+  <h1 class="sr-only-heading">{{ section.settings.seo_h1 | default: 'Meenu Label — Contemporary Indian Ethnic Wear, Pure Silk Suits & Bespoke Mohali Couture' }}</h1>
   <div class="snitch-hero-viewport" id="heroSlider">
-    <div class="snitch-track" id="sliderTrack">
+    <div class="snitch-track" id="sliderTrack" data-slide-count="{{ slide_count }}">
       
-      <!-- Slide 1: Black Friday Sale (LCP Preloaded Hero Banner) -->
-      <div class="snitch-slide snitch-slide-hero1" data-href="/collections/all" data-coupon="BF25" onclick="handleHeroSlideClick(this, event)" style="background-image: url('{{ 'banner_black_friday.jpg' | asset_url }}'); cursor: pointer;" title="Black Friday Sale - Flat 25% OFF • Code: BF25">
+      {% if show_bf %}
+        <!-- Slide 1 (Optional Seasonal Sale): Black Friday Sale (LCP Preloaded Hero Banner) -->
+        <div class="snitch-slide snitch-slide-hero1" data-href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" data-coupon="BF25" onclick="handleHeroSlideClick(this, event)" style="background-image: url('{{ 'banner_black_friday.jpg' | asset_url }}'); cursor: pointer;" title="Black Friday Sale - Flat 25% OFF • Code: BF25">
+          <div class="hero-cta-wrap" onclick="event.stopPropagation()">
+            <a href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" class="hero-cta-pill" onclick="applyGlobalCoupon && applyGlobalCoupon('BF25')">
+              <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        </div>
+      {% endif %}
+
+      <!-- Slide 2 (or Slide 1 when Black Friday toggled off): Grace in Every Drape -->
+      <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" {% if show_bf %}data-bg-desktop="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}" style="cursor: pointer;"{% else %}style="background-image: url('{{ 'banner_grace_in_every_drape.jpg' | asset_url }}'); cursor: pointer;"{% endif %} title="Shop Grace in Every Drape">
+        {% unless show_bf %}
+          <div class="hero-cta-wrap" onclick="event.stopPropagation()">
+            <a href="/collections/all" class="hero-cta-pill">
+              <span>SHOP COLLECTION</span>
+              <span aria-hidden="true">&rarr;</span>
+            </a>
+          </div>
+        {% endunless %}
       </div>
 
-      <!-- Slide 2: Grace in Every Drape (Deferred Lazy Background) -->
-      <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Grace in Every Drape">
-      </div>
-
-      <!-- Slide 3: Everyday Dresses (Deferred Lazy Background) -->
+      <!-- Slide 3: Everyday Dresses -->
       <div class="snitch-slide snitch-slide-hero3" data-href="/collections/dresses" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_everyday_dresses.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_everyday_dresses_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Everyday Dresses Collection">
       </div>
 
-      <!-- Slide 4: Chic Yellow Co-Ord Sets (Deferred Lazy Background) -->
+      <!-- Slide 4: Chic Yellow Co-Ord Sets -->
       <div class="snitch-slide snitch-slide-hero4" data-href="/collections/co-ord-sets" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_chic_yellow_coord.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_chic_yellow_coord_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Chic Yellow Co-Ord Collection">
       </div>
 
@@ -88,16 +191,15 @@
 
     <!-- Bottom Center Progress Dots -->
     <div class="slider-dots-wrap" id="sliderDots">
-      <button class="slider-dot active" onclick="goToSlide(0)" aria-label="Slide 1"></button>
-      <button class="slider-dot" onclick="goToSlide(1)" aria-label="Slide 2"></button>
-      <button class="slider-dot" onclick="goToSlide(2)" aria-label="Slide 3"></button>
-      <button class="slider-dot" onclick="goToSlide(3)" aria-label="Slide 4"></button>
+      {% for i in (1..slide_count) %}
+        <button class="slider-dot {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.index0 }})" aria-label="Slide {{ i }}"></button>
+      {% endfor %}
     </div>
   </div>
 </section>
 
 <script>
-  // Deferred Hero Slider Loader: Prioritizes Slide 1 LCP, then smoothly loads Slides 2-4
+  // Deferred Hero Slider Loader: Prioritizes Slide 1 LCP, then smoothly loads remaining slides
   function loadDeferredHeroSlides() {
     var isMob = window.innerWidth <= 768;
     var deferredSlides = document.querySelectorAll('.snitch-slide[data-bg-desktop]');
@@ -111,7 +213,6 @@
     });
   }
 
-  // Load remaining slides after initial paint or immediately on interaction
   if ('requestIdleCallback' in window) {
     requestIdleCallback(loadDeferredHeroSlides, { timeout: 1500 });
   } else {
@@ -119,10 +220,11 @@
   }
   window.addEventListener('load', loadDeferredHeroSlides);
 
-  // Flipkart-Style Touch Swipe & Mouse Drag Controller
   (function() {
     window.currentSlide = window.currentSlide || 0;
-    var totalSlides = 4;
+    var trackEl = document.getElementById('sliderTrack');
+    var totalSlides = trackEl ? Math.max(1, trackEl.children.length) : {{ slide_count }};
+    var stepPct = 100 / totalSlides;
     var slideInterval = 5000;
     var slideTimer = null;
     window.heroSliderDragged = false;
@@ -139,16 +241,12 @@
         } else {
           track.style.transition = 'none';
         }
-        track.style.transform = 'translate3d(-' + (window.currentSlide * 25) + '%, 0, 0)';
+        track.style.transform = 'translate3d(-' + (window.currentSlide * stepPct) + '%, 0, 0)';
       }
       if (dotsContainer) {
         var dots = dotsContainer.querySelectorAll('.slider-dot');
         dots.forEach(function(dot, idx) {
-          if (idx === window.currentSlide) {
-            dot.classList.add('active');
-          } else {
-            dot.classList.remove('active');
-          }
+          dot.classList.toggle('active', idx === window.currentSlide);
         });
       }
     };
@@ -164,7 +262,7 @@
     };
 
     window.goToSlide = function(idx) {
-      window.currentSlide = idx;
+      window.currentSlide = Math.max(0, Math.min(totalSlides - 1, idx));
       window.updateSlider(true);
       resetAuto();
     };
@@ -209,19 +307,16 @@
       var startX = 0;
       var startY = 0;
       var currentX = 0;
-      var currentY = 0;
       var isSwiping = false;
       var isHorizontal = null;
       var startTime = 0;
       var isMouseDown = false;
 
-      // Touch Events (Mobile)
       slider.addEventListener('touchstart', function(e) {
         if (!e.touches || e.touches.length > 1) return;
         startX = e.touches[0].clientX;
         startY = e.touches[0].clientY;
         currentX = startX;
-        currentY = startY;
         startTime = Date.now();
         isSwiping = true;
         isHorizontal = null;
@@ -233,7 +328,7 @@
       slider.addEventListener('touchmove', function(e) {
         if (!isSwiping || !e.touches || e.touches.length > 1) return;
         currentX = e.touches[0].clientX;
-        currentY = e.touches[0].clientY;
+        var currentY = e.touches[0].clientY;
         var diffX = currentX - startX;
         var diffY = currentY - startY;
 
@@ -248,11 +343,11 @@
           window.heroSliderDragged = true;
           track.style.transition = 'none';
           var sliderWidth = slider.offsetWidth || 1;
-          var percentMove = (diffX / sliderWidth) * 25;
+          var percentMove = (diffX / sliderWidth) * stepPct;
           if ((window.currentSlide === 0 && diffX > 0) || (window.currentSlide === totalSlides - 1 && diffX < 0)) {
             percentMove *= 0.32;
           }
-          var targetPercent = -(window.currentSlide * 25) + percentMove;
+          var targetPercent = -(window.currentSlide * stepPct) + percentMove;
           track.style.transform = 'translate3d(' + targetPercent + '%, 0, 0)';
         }
       }, { passive: false });
@@ -290,14 +385,11 @@
       slider.addEventListener('touchend', endTouch, { passive: true });
       slider.addEventListener('touchcancel', endTouch, { passive: true });
 
-      // Mouse Drag Events (Desktop)
       slider.addEventListener('mousedown', function(e) {
         if (e.button !== 0) return;
         isMouseDown = true;
         startX = e.clientX;
-        startY = e.clientY;
         currentX = startX;
-        currentY = startY;
         startTime = Date.now();
         window.heroSliderDragged = false;
         stopAuto();
@@ -308,23 +400,22 @@
       window.addEventListener('mousemove', function(e) {
         if (!isMouseDown) return;
         currentX = e.clientX;
-        currentY = e.clientY;
         var diffX = currentX - startX;
 
         if (Math.abs(diffX) > 5) {
           window.heroSliderDragged = true;
           track.style.transition = 'none';
           var sliderWidth = slider.offsetWidth || 1;
-          var percentMove = (diffX / sliderWidth) * 25;
+          var percentMove = (diffX / sliderWidth) * stepPct;
           if ((window.currentSlide === 0 && diffX > 0) || (window.currentSlide === totalSlides - 1 && diffX < 0)) {
             percentMove *= 0.32;
           }
-          var targetPercent = -(window.currentSlide * 25) + percentMove;
+          var targetPercent = -(window.currentSlide * stepPct) + percentMove;
           track.style.transform = 'translate3d(' + targetPercent + '%, 0, 0)';
         }
       });
 
-      window.addEventListener('mouseup', function(e) {
+      window.addEventListener('mouseup', function() {
         if (!isMouseDown) return;
         isMouseDown = false;
         slider.classList.remove('is-dragging');
@@ -355,7 +446,6 @@
         startAuto();
       });
 
-      // Pause on hover
       slider.addEventListener('mouseenter', stopAuto);
       slider.addEventListener('mouseleave', startAuto);
 
@@ -373,6 +463,30 @@
 {% schema %}
 {
   "name": "Snitch Luxury Carousel",
-  "settings": []
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_black_friday_slide",
+      "label": "Show Black Friday Sale Banner as Slide 1 (Uncheck after Nov 30)",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "bf_cta_label",
+      "label": "Slide 1 CTA Button Text",
+      "default": "SHOP COLLECTION"
+    },
+    {
+      "type": "url",
+      "id": "bf_cta_url",
+      "label": "Slide 1 CTA Link"
+    },
+    {
+      "type": "text",
+      "id": "seo_h1",
+      "label": "Accessible Storefront H1",
+      "default": "Meenu Label — Contemporary Indian Ethnic Wear, Pure Silk Suits & Bespoke Mohali Couture"
+    }
+  ]
 }
 {% endschema %}

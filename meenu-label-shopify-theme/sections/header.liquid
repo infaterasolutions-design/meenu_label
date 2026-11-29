@@ -63,6 +63,18 @@
     </div>
   </div>
 
+  <!-- Quick Scrollable Category Bar for Immediate Category Discovery -->
+  <nav class="quick-category-strip" aria-label="Quick Categories">
+    <div class="quick-category-track">
+      <a href="/collections/all" class="quick-cat-pill {% if request.path == '/collections/all' %}is-active{% endif %}">All Silhouettes</a>
+      <a href="/collections/festive-suits" class="quick-cat-pill {% if request.path contains 'festive-suits' %}is-active{% endif %}">Festive Suits</a>
+      <a href="/collections/co-ord-sets" class="quick-cat-pill {% if request.path contains 'co-ord-sets' %}is-active{% endif %}">Co-ord Sets</a>
+      <a href="/collections/dresses" class="quick-cat-pill {% if request.path contains '/collections/dresses' %}is-active{% endif %}">Midi Dresses</a>
+      <a href="/collections/tops" class="quick-cat-pill {% if request.path contains '/collections/tops' %}is-active{% endif %}">Casual Tops</a>
+      <a href="/pages/bespoke" class="quick-cat-pill quick-cat-bespoke {% if request.path contains 'bespoke' %}is-active{% endif %}">Bespoke Atelier</a>
+    </div>
+  </nav>
+
   <!-- Slide-Down Search Overlay -->
   <div class="search-overlay-bar" id="searchOverlayBar">
     <div class="search-overlay-inner">
