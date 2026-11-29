@@ -1138,7 +1138,7 @@
     .header-bar {
       max-width: 1440px;
       margin: 0 auto;
-      padding: 12px 36px;
+      padding: 6px 36px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -1179,7 +1179,7 @@
       justify-content: center;
     }
     .brand-logo-img {
-      height: 52px;
+      height: 38px;
       width: auto;
       display: block;
       transition: transform 0.2s ease;
@@ -1192,7 +1192,7 @@
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      gap: 18px;
+      gap: 16px;
     }
     .header-icon-action {
       background: none;
@@ -1203,8 +1203,8 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      width: 40px;
-      height: 40px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       padding: 0;
       transition: all 0.2s ease;
@@ -4188,11 +4188,11 @@
         line-height: 1.35;
       }
       .header-bar {
-        height: 56px !important;
-        padding: 0 16px !important;
+        height: 46px !important;
+        padding: 0 14px !important;
       }
       .brand-logo-img {
-        max-height: 30px !important;
+        max-height: 24px !important;
       }
       .header-right {
         gap: 12px !important;
@@ -4506,7 +4506,7 @@
 
       .header-bar {
         position: relative !important;
-        height: 52px !important;
+        height: 46px !important;
         padding: 0 12px !important;
         display: flex !important;
         align-items: center !important;
@@ -8447,7 +8447,7 @@ html, body {
 .quick-category-track {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 8px 36px;
+  padding: 5px 36px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8463,7 +8463,7 @@ html, body {
 .quick-cat-pill {
   flex: 0 0 auto;
   white-space: nowrap;
-  padding: 5px 14px;
+  padding: 4px 12px;
   border-radius: 999px;
   background: #FFFFFF;
   border: 1px solid #E8E2D8;
@@ -8495,12 +8495,12 @@ html, body {
 @media (max-width: 768px) {
   .quick-category-track {
     justify-content: flex-start;
-    padding: 7px 14px;
-    gap: 7px;
+    padding: 4px 14px;
+    gap: 6px;
   }
   .quick-cat-pill {
-    padding: 5px 12px;
-    font-size: 10.5px;
+    padding: 3.5px 10px;
+    font-size: 10px;
   }
 }
 
