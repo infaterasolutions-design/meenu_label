@@ -10,6 +10,9 @@
 {%- assign slide_width_pct = 100.0 | divided_by: slide_count -%}
 
 <style>
+.snitch-hero-section {
+  flex-direction: column !important;
+}
 .sr-only-heading {
   position: absolute !important;
   width: 1px !important;
@@ -46,40 +49,64 @@
   user-select: none !important;
   -webkit-user-drag: none !important;
 }
-.hero-cta-wrap {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  bottom: 34px;
-  z-index: 6;
+.hero-bottom-cta-bar {
+  width: 100%;
+  max-width: 1500px;
+  margin: 0 auto;
+  background: #141210;
+  color: #FAF8F5;
+  padding: 10px 24px;
   display: flex;
   align-items: center;
   justify-content: center;
-  pointer-events: auto;
+  gap: 16px;
+  flex-wrap: wrap;
+  border-top: 1px solid rgba(232, 211, 185, 0.2);
+}
+.hero-bottom-cta-bar.is-classic {
+  background: #F3EFE8;
+  color: #141210;
+  border-top: 1px solid #E8E2D8;
+  border-bottom: 1px solid #E8E2D8;
+}
+.hero-cta-promo-note {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #E8D3B9;
+}
+.hero-bottom-cta-bar.is-classic .hero-cta-promo-note {
+  color: #7A7267;
 }
 .hero-cta-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  background: linear-gradient(135deg, #FAF8F5 0%, #E8D3B9 100%);
+  background: #FAF8F5;
   color: #141210;
   border: 1px solid #FAF8F5;
   border-radius: 999px;
-  padding: 11px 26px;
+  padding: 8px 22px;
   font-family: 'Plus Jakarta Sans', sans-serif;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.hero-bottom-cta-bar.is-classic .hero-cta-pill {
+  background: #141210;
+  color: #FAF8F5;
+  border-color: #141210;
 }
 .hero-cta-pill:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.55);
+  transform: translateY(-1px);
+  background: #E8D3B9;
 }
 
 @media (min-width: 769px) {
@@ -120,13 +147,17 @@
     background-size: cover !important;
     background-position: center top !important;
   }
-  .hero-cta-wrap {
-    bottom: 22px;
+  .hero-bottom-cta-bar {
+    padding: 9px 14px;
+    gap: 10px;
+  }
+  .hero-cta-promo-note {
+    display: none;
   }
   .hero-cta-pill {
-    padding: 9px 20px;
+    padding: 8px 22px;
     font-size: 11px;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.11em;
   }
 }
 .slider-dots-wrap {
@@ -154,25 +185,11 @@
       {% if show_bf %}
         <!-- Slide 1 (Optional Seasonal Sale): Black Friday Sale (LCP Preloaded Hero Banner) -->
         <div class="snitch-slide snitch-slide-hero1" data-href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" data-coupon="BF25" onclick="handleHeroSlideClick(this, event)" style="background-image: url('{{ 'banner_black_friday.jpg' | asset_url }}'); cursor: pointer;" title="Black Friday Sale - Flat 25% OFF • Code: BF25">
-          <div class="hero-cta-wrap" onclick="event.stopPropagation()">
-            <a href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" class="hero-cta-pill" onclick="applyGlobalCoupon && applyGlobalCoupon('BF25')">
-              <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
         </div>
       {% endif %}
 
       <!-- Slide 2 (or Slide 1 when Black Friday toggled off): Grace in Every Drape -->
       <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" {% if show_bf %}data-bg-desktop="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}" style="cursor: pointer;"{% else %}style="background-image: url('{{ 'banner_grace_in_every_drape.jpg' | asset_url }}'); cursor: pointer;"{% endif %} title="Shop Grace in Every Drape">
-        {% unless show_bf %}
-          <div class="hero-cta-wrap" onclick="event.stopPropagation()">
-            <a href="/collections/all" class="hero-cta-pill">
-              <span>SHOP COLLECTION</span>
-              <span aria-hidden="true">&rarr;</span>
-            </a>
-          </div>
-        {% endunless %}
       </div>
 
       <!-- Slide 3: Everyday Dresses -->
@@ -195,6 +212,23 @@
         <button class="slider-dot {% if forloop.first %}active{% endif %}" onclick="goToSlide({{ forloop.index0 }})" aria-label="Slide {{ i }}"></button>
       {% endfor %}
     </div>
+  </div>
+
+  <!-- High-Contrast Docked HTML CTA Strip Directly Below Hero Artwork (Zero Image Occlusion) -->
+  <div class="hero-bottom-cta-bar {% unless show_bf %}is-classic{% endunless %}">
+    {% if show_bf %}
+      <span class="hero-cta-promo-note">BLACK FRIDAY EVENT &bull; FLAT 25% OFF WITH CODE BF25</span>
+      <a href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" class="hero-cta-pill" onclick="applyGlobalCoupon && applyGlobalCoupon('BF25')">
+        <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    {% else %}
+      <span class="hero-cta-promo-note">LIMITED BATCH COUTURE &bull; PURE BREATHABLE SILKS</span>
+      <a href="/collections/all" class="hero-cta-pill">
+        <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
+        <span aria-hidden="true">&rarr;</span>
+      </a>
+    {% endif %}
   </div>
 </section>
 
