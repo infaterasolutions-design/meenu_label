@@ -484,7 +484,7 @@
   <div class="pdp-sticky-offer-strip" onclick="applyGlobalCoupon('{{ pdp_coupon_code }}')" style="background:#FAF8F5; color:#141210; border-bottom:1px solid #E8E2D8; cursor:pointer;" title="Click to apply {{ pdp_coupon_code }}">
     <span style="margin-right:4px; color:#9E7D47;">&#10024;</span>
     {% if pdp_has_promo %}
-      <span><strong>{{ pdp_coupon_code }}</strong> Active: {{ pdp_coupon_pct }}% OFF auto-applied in Bag</span>
+      <span id="pdpStickyOfferText">With <strong>{{ pdp_coupon_code }}</strong>: <strong id="pdpStickyOfferPrice">{{ pdp_net_cents | money_without_trailing_zeros | replace: 'Rs. ', '&#8377;' }}</strong> ({{ pdp_coupon_pct }}% OFF Auto-Applied)</span>
     {% else %}
       <span>Mohali Atelier &bull; Dispatch in 24 Hrs &bull; COD &amp; UPI</span>
     {% endif %}
@@ -515,14 +515,13 @@
       <span>ADD TO BAG</span>
     </button>
 
-    <!-- 2. Buy Now Button (Flipkart Signature Amber-Gold Highlight with Price) -->
+    <!-- 2. Buy Now Button (Clean Flipkart-Style Amber-Gold CTA) -->
     <button type="button" 
             class="pdp-sticky-btn-buy" 
             id="pdpStickyBuyBtn"
             onclick="buyShopifyProductNow()"
             {% unless product.selected_or_first_available_variant.available %}style="display:none;"{% endunless %}>
-      <span class="sticky-buy-text-main">BUY NOW</span>
-      <span class="sticky-buy-text-price" id="pdpStickyPriceText">at {{ pdp_net_cents | money_without_trailing_zeros }}</span>
+      <span class="sticky-buy-text-main">BUY NOW &rarr;</span>
     </button>
 
     <!-- Sold Out WhatsApp Notify Button (Fallback when piece is sold out) -->
@@ -1296,7 +1295,7 @@
       flex-shrink: 0 !important;
     }
 
-    /* Buy Now Button (Flipkart Gold Highlight with Price) */
+    /* Buy Now Button (Clean Flipkart-Style Amber-Gold CTA) */
     .pdp-sticky-btn-buy {
       flex: 1.25 !important;
       height: 46px !important;
@@ -1306,12 +1305,12 @@
       color: #1E1C19 !important;
       font-family: inherit !important;
       display: flex !important;
-      flex-direction: column !important;
+      flex-direction: row !important;
       align-items: center !important;
       justify-content: center !important;
       cursor: pointer !important;
       touch-action: manipulation !important;
-      padding: 2px 6px !important;
+      padding: 0 10px !important;
       box-shadow: 0 3px 12px rgba(255, 194, 0, 0.4) !important;
       box-sizing: border-box !important;
       transition: background 0.15s, transform 0.1s !important;
@@ -1325,15 +1324,9 @@
     .sticky-buy-text-main {
       font-size: 12.5px !important;
       font-weight: 800 !important;
-      letter-spacing: 0.05em !important;
-      line-height: 1.15 !important;
-    }
-
-    .sticky-buy-text-price {
-      font-size: 10.5px !important;
-      font-weight: 700 !important;
-      opacity: 0.88 !important;
-      line-height: 1.15 !important;
+      letter-spacing: 0.06em !important;
+      line-height: 1 !important;
+      white-space: nowrap !important;
     }
 
     /* Sold Out State on Sticky Bar */
@@ -1507,7 +1500,7 @@
     var savePillEl = document.getElementById('pdpExtraSavePill');
     var taxEl = document.getElementById('pdpTaxNote');
     var buyBtn = document.getElementById('pdpBuyNowBtn');
-    var stickyPrice = document.getElementById('pdpStickyPriceText');
+    var stickyOfferPrice = document.getElementById('pdpStickyOfferPrice');
 
     if (mainEl) mainEl.textContent = formatPdpMoney(p.netCents);
     if (listStrikeEl) {
@@ -1550,8 +1543,9 @@
     if (buyBtn && !buyBtn.disabled) {
       buyBtn.innerHTML = 'BUY NOW at ' + formatPdpMoney(p.netCents) + ' &rarr;';
     }
-    if (stickyPrice) {
-      stickyPrice.textContent = 'at ' + formatPdpMoney(p.netCents);
+    if (stickyOfferPrice) {
+      var netRupees = Math.round((Number(p.netCents) || 0) / 100);
+      stickyOfferPrice.textContent = '\u20B9' + netRupees.toLocaleString('en-IN');
     }
   }
 
@@ -1828,7 +1822,6 @@
   function resetPdpButtons() {
     var p = getPdpComputedPrices(currentSelectedVariantId);
     var buyLabel = 'BUY NOW at ' + formatPdpMoney(p.netCents) + ' &rarr;';
-    var stickyPriceLabel = 'at ' + formatPdpMoney(p.netCents);
     var mainAddBtn = document.getElementById('pdpAddToCartBtn');
     if (mainAddBtn) {
       mainAddBtn.disabled = false;
@@ -1848,7 +1841,7 @@
     var stickyBuyBtn = document.getElementById('pdpStickyBuyBtn');
     if (stickyBuyBtn) {
       stickyBuyBtn.disabled = false;
-      stickyBuyBtn.innerHTML = '<span class="sticky-buy-text-main">BUY NOW</span><span class="sticky-buy-text-price" id="pdpStickyPriceText">' + stickyPriceLabel + '</span>';
+      stickyBuyBtn.innerHTML = '<span class="sticky-buy-text-main">BUY NOW &rarr;</span>';
     }
   }
 
