@@ -5164,15 +5164,40 @@
       border-radius: 0 !important;
       box-shadow: none !important;
       transition: none !important;
-      display: flex !important;
+      display: flex;
       flex-direction: column !important;
       cursor: pointer !important;
       padding: 0 !important;
       margin: 0 !important;
     }
+    .product-card.is-hidden {
+      display: none !important;
+    }
     .product-card:hover {
       transform: none !important;
       box-shadow: none !important;
+    }
+    .product-card a,
+    .product-card a:visited,
+    .product-card a:hover,
+    .card-body > a {
+      color: #141210 !important;
+      text-decoration: none !important;
+    }
+    .filter-tabs .filter-tab,
+    a.filter-tab,
+    a.filter-tab:visited,
+    a.filter-tab:hover {
+      color: #141210 !important;
+      text-decoration: none !important;
+    }
+    .filter-tabs .filter-tab.active,
+    .filter-tabs .filter-tab.active:hover,
+    a.filter-tab.active,
+    a.filter-tab.active:visited,
+    a.filter-tab.active:hover {
+      color: #FAF8F5 !important;
+      text-decoration: none !important;
     }
     .card-thumb {
       position: relative !important;
@@ -5204,7 +5229,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
       font-size: 13.5px !important;
       font-weight: 400 !important;
-      color: #1A1A1A !important;
+      color: #141210 !important;
+      text-decoration: none !important;
       margin: 0 !important;
       line-height: 1.35 !important;
       white-space: nowrap !important;
@@ -5214,6 +5240,7 @@
     }
     .product-card:hover .card-title {
       color: #0F3820 !important;
+      text-decoration: none !important;
     }
     .card-price-row {
       display: flex !important;

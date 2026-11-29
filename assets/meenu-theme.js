@@ -833,10 +833,13 @@ function filterCategory(cat, btn) {
     }
 
     if (isMatch) {
+      card.classList.remove('is-hidden');
+      card.style.removeProperty('display');
       card.style.display = 'flex';
       matchedCount++;
     } else {
-      card.style.display = 'none';
+      card.classList.add('is-hidden');
+      card.style.setProperty('display', 'none', 'important');
     }
   });
 
