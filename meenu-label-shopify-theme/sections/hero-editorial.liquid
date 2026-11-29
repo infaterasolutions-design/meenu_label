@@ -116,6 +116,14 @@
     aspect-ratio: 1824 / 862 !important;
     height: auto !important;
   }
+  .snitch-slide.snitch-slide-hero1 {
+    background-image: url('{{ "banner_black_friday.jpg" | asset_url }}');
+  }
+  {% unless show_bf %}
+  .snitch-slide.snitch-slide-hero2 {
+    background-image: url('{{ "banner_grace_in_every_drape.jpg" | asset_url }}');
+  }
+  {% endunless %}
 }
 @media (max-width: 768px) {
   .snitch-hero-viewport {
@@ -184,12 +192,12 @@
       
       {% if show_bf %}
         <!-- Slide 1 (Optional Seasonal Sale): Black Friday Sale (LCP Preloaded Hero Banner) -->
-        <div class="snitch-slide snitch-slide-hero1" data-href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" data-coupon="BF25" onclick="handleHeroSlideClick(this, event)" style="background-image: url('{{ 'banner_black_friday.jpg' | asset_url }}'); cursor: pointer;" title="Black Friday Sale - Flat 25% OFF • Code: BF25">
+        <div class="snitch-slide snitch-slide-hero1" data-href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" data-coupon="BF25" onclick="handleHeroSlideClick(this, event)" style="cursor: pointer;" title="Black Friday Sale - Flat 25% OFF • Code: BF25">
         </div>
       {% endif %}
 
       <!-- Slide 2 (or Slide 1 when Black Friday toggled off): Grace in Every Drape -->
-      <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" {% if show_bf %}data-bg-desktop="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}" style="cursor: pointer;"{% else %}style="background-image: url('{{ 'banner_grace_in_every_drape.jpg' | asset_url }}'); cursor: pointer;"{% endif %} title="Shop Grace in Every Drape">
+      <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" {% if show_bf %}data-bg-desktop="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}"{% endif %} style="cursor: pointer;" title="Shop Grace in Every Drape">
       </div>
 
       <!-- Slide 3: Everyday Dresses -->
@@ -247,12 +255,9 @@
     });
   }
 
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(loadDeferredHeroSlides, { timeout: 1500 });
-  } else {
-    setTimeout(loadDeferredHeroSlides, 1000);
-  }
-  window.addEventListener('load', loadDeferredHeroSlides);
+  window.addEventListener('load', function() {
+    setTimeout(loadDeferredHeroSlides, 1800);
+  });
 
   (function() {
     window.currentSlide = window.currentSlide || 0;

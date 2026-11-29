@@ -21,11 +21,11 @@
     {% assign collection = section.settings.collection %}
     {% if collection != blank and collection.products_count > 0 %}
       {% for product in collection.products limit: section.settings.products_to_show %}
-        {% render 'product-card', product: product %}
+        {% render 'product-card', product: product, card_index: forloop.index %}
       {% endfor %}
     {% elsif collections.all.products_count > 0 %}
       {% for product in collections.all.products limit: section.settings.products_to_show %}
-        {% render 'product-card', product: product %}
+        {% render 'product-card', product: product, card_index: forloop.index %}
       {% endfor %}
     {% else %}
       <!-- Drop 01 Atelier Preview Silhouettes (Shown until products are added in Shopify Admin) -->

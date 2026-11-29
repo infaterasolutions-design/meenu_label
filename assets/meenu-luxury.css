@@ -3998,12 +3998,29 @@
       display: inline-block;
     }
 
-    /* WhatsApp Concierge Interactive Chat Pop-up */
+    /* WhatsApp Concierge Interactive Chat Pop-up & Safe Bottom-Left Anchor on Storefront Grids */
     .wa-concierge-container {
       position: fixed;
       bottom: 24px;
       right: 24px;
       z-index: 99999;
+    }
+    body:not(.template-product) .wa-concierge-container {
+      left: 18px;
+      right: auto;
+      bottom: 18px;
+    }
+    body:not(.template-product) .floating-wa-concierge {
+      left: 18px;
+      right: auto;
+      bottom: 18px;
+    }
+    body:not(.template-product) .wa-popup-card {
+      left: 0;
+      right: auto;
+    }
+    .catalog-section {
+      padding-bottom: 84px;
     }
     .wa-popup-card {
       position: absolute;
@@ -4151,10 +4168,16 @@
        COMPLETE MOBILE-FRIENDLY RESPONSIVE SYSTEM (< 768px & < 480px)
        ======================================================== */
     @media (max-width: 768px) {
-      /* Floating Concierge Compact Icon-Only Circle on Mobile */
+      /* Floating Concierge Compact Icon-Only Circle on Mobile (Bottom-Left so Card 4 '+' stays unobstructed) */
+      body:not(.template-product) .wa-concierge-container {
+        bottom: 14px !important;
+        left: 14px !important;
+        right: auto !important;
+      }
       body:not(.template-product) .floating-wa-concierge {
         bottom: 14px !important;
-        right: 14px !important;
+        left: 14px !important;
+        right: auto !important;
         padding: 8px !important;
         width: 48px !important;
         height: 48px !important;
@@ -5525,7 +5548,8 @@
 
       /* Floating Concierge safe positioning */
       body:not(.template-product) .floating-wa-concierge {
-        right: 14px !important;
+        left: 14px !important;
+        right: auto !important;
         bottom: 14px !important;
       }
       .wa-concierge-ping {
@@ -6181,26 +6205,6 @@
   }
   .slider-chevron {
     display: none !important;
-  }
-  .snitch-slide.snitch-slide-hero1 {
-    background-image: url('banner_black_friday_mob.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
-  }
-  .snitch-slide.snitch-slide-hero2 {
-    background-image: url('banner_grace_in_every_drape_mob.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
-  }
-  .snitch-slide.snitch-slide-hero3 {
-    background-image: url('banner_everyday_dresses_mob.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
-  }
-  .snitch-slide.snitch-slide-hero4 {
-    background-image: url('banner_chic_yellow_coord_mob.jpg') !important;
-    background-size: cover !important;
-    background-position: center top !important;
   }
   .snitch-slide.snitch-slide-maroon {
     background-position: center center !important;

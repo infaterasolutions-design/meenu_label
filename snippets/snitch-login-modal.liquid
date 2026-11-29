@@ -9,9 +9,9 @@
     </button>
     <button class="snitch-dialog-close" onclick="closeAccountModalDirect()" title="Close" aria-label="Close">&times;</button>
 
-    <!-- Left Column: Editorial Campaign Photo -->
+    <!-- Left Column: Editorial Campaign Photo (deferred until modal opens) -->
     <div class="snitch-login-campaign">
-      <img src="{{ 'hero_slide_2.jpg' | asset_url }}" alt="{{ shop.name }}" class="snitch-campaign-photo" onerror="this.src='https://cdn.shopify.com/s/files/1/0722/3325/4983/files/High-Neck_Printed_Kurta_Fashion_Portrait.png?v=1793905387';">
+      <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" data-src="{{ 'hero_slide_2.jpg' | asset_url }}" alt="{{ shop.name }}" class="snitch-campaign-photo" loading="lazy" onerror="if(this.src.indexOf('High-Neck')===-1){this.src='https://cdn.shopify.com/s/files/1/0722/3325/4983/files/High-Neck_Printed_Kurta_Fashion_Portrait.png?v=1793905387';}">
       <div class="snitch-campaign-vignette"></div>
       <div class="snitch-campaign-text">
         <div class="snitch-campaign-pill">&#10024; CHANDIGARH ATELIER</div>

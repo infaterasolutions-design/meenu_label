@@ -82,7 +82,7 @@
                      src="{{ image | image_url: width: 900, format: 'webp' }}" 
                      alt="{{ image.alt | default: product.title | escape }}" 
                      class="pdp-main-image"
-                     loading="eager"
+                     loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
                      decoding="async"
                      {% if forloop.first %}fetchpriority="high"{% endif %}
                      onclick="openShopifyLightbox('{{ image | image_url: width: 1400 }}')"
@@ -1632,19 +1632,20 @@
     {% endfor %}
   ];
   var currentShopifyGalleryIndex = 0;
+  var preloadedGalleryIndices = { 0: true };
 
-  // Ultra-Fast Background Preloader: Preloads slides 2, 3, 4 into browser memory cache immediately
-  (function preloadGalleryImages() {
-    if (!shopifyGalleryImages || shopifyGalleryImages.length <= 1) return;
-    for (var i = 1; i < shopifyGalleryImages.length; i++) {
-      var preImg = new Image();
-      preImg.decoding = 'async';
-      preImg.src = shopifyGalleryImages[i];
-    }
-  })();
+  function preloadAdjacentGallerySlide(idx) {
+    if (!shopifyGalleryImages || idx < 0 || idx >= shopifyGalleryImages.length) return;
+    if (preloadedGalleryIndices[idx]) return;
+    preloadedGalleryIndices[idx] = true;
+    var preImg = new Image();
+    preImg.decoding = 'async';
+    preImg.src = shopifyGalleryImages[idx];
+  }
 
   function selectShopifyGalleryImage(btn, src, index) {
     currentShopifyGalleryIndex = index;
+    preloadAdjacentGallerySlide(index + 1);
 
     // 1. Instant Hardware Accelerated Slide Shift (0ms Delay, 60fps)
     var track = document.getElementById('pdpSliderTrack');

@@ -413,6 +413,7 @@ function addToCartAjax(variantId, quantity) {
     return res.json();
   })
   .then(function(data) {
+    if (typeof window.warmCheckoutAssets === 'function') window.warmCheckoutAssets();
     refreshCartDrawer();
     toggleCartDrawer();
     showMeenuToast('Added to Shopping Bag 🛍️');
@@ -836,6 +837,7 @@ function filterCategory(cat, btn) {
       card.classList.remove('is-hidden');
       card.style.removeProperty('display');
       card.style.display = 'flex';
+      card.querySelectorAll('img[data-src]').forEach(hydrateDeferredCardImage);
       matchedCount++;
     } else {
       card.classList.add('is-hidden');
@@ -859,6 +861,57 @@ function filterCategory(cat, btn) {
     }
   }
 }
+
+function hydrateDeferredCardImage(img) {
+  if (!img) return;
+  var src = img.getAttribute('data-src');
+  if (src) {
+    img.src = src;
+    img.removeAttribute('data-src');
+    img.classList.remove('is-deferred-img');
+  }
+}
+
+function hydrateHoverCardImage(card) {
+  if (!card) return;
+  card.querySelectorAll('img[data-hover-src]').forEach(function(img) {
+    var hoverSrc = img.getAttribute('data-hover-src');
+    if (hoverSrc) {
+      img.src = hoverSrc;
+      img.removeAttribute('data-hover-src');
+    }
+  });
+}
+
+(function initDeferredGridImages() {
+  function setup() {
+    var deferred = document.querySelectorAll('.product-card img[data-src]');
+    if ('IntersectionObserver' in window) {
+      var observer = new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(entry) {
+          if (entry.isIntersecting) {
+            hydrateDeferredCardImage(entry.target);
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { rootMargin: '250px 0px', threshold: 0.01 });
+      deferred.forEach(function(img) { observer.observe(img); });
+    } else {
+      deferred.forEach(hydrateDeferredCardImage);
+    }
+
+    document.addEventListener('pointerenter', function(e) {
+      if (e.pointerType && e.pointerType === 'touch') return;
+      var card = e.target && e.target.closest ? e.target.closest('.product-card') : null;
+      if (card) hydrateHoverCardImage(card);
+    }, true);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', setup);
+  } else {
+    setup();
+  }
+})();
 
 // Auto-trigger filter if URL has category hash (e.g. #co-ord-sets)
 window.addEventListener('DOMContentLoaded', function() {
@@ -1022,6 +1075,7 @@ function snitchAddSizeToCart(rowEl, variantId, sizeName) {
         return fetch('/cart.js').then(function(r) { return r.json(); });
       })
       .then(function(cart) {
+        if (typeof window.warmCheckoutAssets === 'function') window.warmCheckoutAssets();
         // 1. Instantly update header badge digit and display
         var headerBadge = document.getElementById('headerCartCount');
         if (headerBadge) {
@@ -1478,6 +1532,10 @@ function switchAccountTab(tabName) {
 function openAccountModal(initialTab) {
   var backdrop = document.getElementById('accountModalBackdrop');
   if (!backdrop) return;
+  backdrop.querySelectorAll('img[data-src]').forEach(function(img) {
+    img.src = img.getAttribute('data-src');
+    img.removeAttribute('data-src');
+  });
   backdrop.classList.add('open');
   switchAccountTab(initialTab || 'track');
   

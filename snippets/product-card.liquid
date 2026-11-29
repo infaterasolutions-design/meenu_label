@@ -30,15 +30,18 @@
       </svg>
     </button>
     <a href="{{ product.url }}">
-      {% if product.featured_image %}
-        <img src="{{ product.featured_image | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" loading="lazy" class="card-img-primary" width="500" height="625">
-        {% if product.images.size > 1 %}
-          <img src="{{ product.images[1] | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" loading="lazy" class="card-img-secondary" width="500" height="625">
+      {% assign idx = card_index | default: 1 %}
+      {% assign primary_img = product.featured_image | default: product.images.first %}
+      {% assign placeholder_svg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='500' height='625'/%3E" %}
+      {% if primary_img %}
+        {% if idx <= 4 %}
+          <img src="{{ primary_img | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" loading="{% if idx <= 2 %}eager{% else %}lazy{% endif %}" decoding="async" class="card-img-primary" width="500" height="625">
+        {% else %}
+          <img src="{{ placeholder_svg }}" data-src="{{ primary_img | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" loading="lazy" decoding="async" class="card-img-primary is-deferred-img" width="500" height="625">
+          <noscript><img src="{{ primary_img | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" class="card-img-primary" width="500" height="625"></noscript>
         {% endif %}
-      {% elsif product.images.size > 0 %}
-        <img src="{{ product.images.first | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" loading="lazy" class="card-img-primary" width="500" height="625">
         {% if product.images.size > 1 %}
-          <img src="{{ product.images[1] | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" loading="lazy" class="card-img-secondary" width="500" height="625">
+          <img src="{{ placeholder_svg }}" data-hover-src="{{ product.images[1] | image_url: width: 500, format: 'webp' }}" alt="{{ product.title | escape }}" loading="lazy" decoding="async" class="card-img-secondary" width="500" height="625">
         {% endif %}
       {% else %}
         <div style="width: 100%; height: 100%; min-height: 280px; background: #FAF5ED; display: flex; align-items: center; justify-content: center; color: #8C827A; font-size: 13px; font-weight: 500;">

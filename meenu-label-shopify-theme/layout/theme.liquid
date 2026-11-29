@@ -34,16 +34,16 @@
       gtag('config', 'G-2WG6R9VLDQ');
     </script>
 
-    <!-- High-Speed CDN & Payment Gateway Preconnections -->
+    <!-- High-Speed CDN Preconnections -->
     <link rel="preconnect" href="https://cdn.shopify.com" crossorigin>
     <link rel="dns-prefetch" href="https://cdn.shopify.com">
-    <link rel="preconnect" href="https://api.razorpay.com" crossorigin>
-    <link rel="preconnect" href="https://checkout.razorpay.com" crossorigin>
-    <link rel="dns-prefetch" href="https://api.razorpay.com">
-    <link rel="dns-prefetch" href="https://checkout.razorpay.com">
     <link rel="dns-prefetch" href="https://connect.facebook.net">
-    <!-- Background Prefetch of Razorpay Core Bundle for Instant Checkout -->
-    <link rel="prefetch" href="https://checkout.razorpay.com/v1/checkout.js" as="script">
+    {% if template.name == 'cart' %}
+      <link rel="preconnect" href="https://api.razorpay.com" crossorigin>
+      <link rel="preconnect" href="https://checkout.razorpay.com" crossorigin>
+      <link rel="dns-prefetch" href="https://api.razorpay.com">
+      <link rel="dns-prefetch" href="https://checkout.razorpay.com">
+    {% endif %}
 
     {% if template.name == 'index' %}
       <!-- LCP Hero Image Preload (High-Priority Mobile & Desktop) -->
@@ -125,38 +125,29 @@
         if (el) el.style.display = 'flex';
       };
 
-      // Cross-Device Shopify 1-Page Checkout & Payment Bundle Preloader
-      (function() {
-        function prefetchCheckoutBundle() {
-          var coreCheckoutAssets = [
-            '/cdn/shopifycloud/checkout-web/assets/c1/polyfills.BmwiweTg.js',
-            '/cdn/shopifycloud/checkout-web/assets/c1/app.ARMkEK2u.js',
-            '/cdn/shopifycloud/checkout-web/assets/c1/630ba094.Cz6IQlUg.js',
-            '/cdn/shopifycloud/checkout-web/assets/c1/4509beb0.Mtk3A2Tn.js',
-            '/cdn/shopifycloud/checkout-web/assets/c1/6ec9a0fa.IGk8g30z.js',
-            '/cdn/shopifycloud/checkout-web/assets/c1/f025431a.BlsbPO0-.js',
-            '/cdn/shopifycloud/checkout-web/assets/c1/assets/app.CGRs8DQS.css',
-            '/cdn/shopifycloud/checkout-web/assets/c1/assets/OnePage.mSY95ESL.css',
-            '/cdn/shopifycloud/checkout-web/assets/c1/assets/deferred-boot.DGZtCWKG.css',
-            'https://cdn.shopify.com/s/files/1/0722/3325/4983/files/meenu_logo_official_x320.png',
-            'https://checkout.razorpay.com/v1/checkout.js'
-          ];
-          coreCheckoutAssets.forEach(function(src) {
-            var l = document.createElement('link');
-            l.rel = 'prefetch';
-            l.href = src;
-            l.as = src.endsWith('.css') ? 'style' : (src.endsWith('.png') ? 'image' : 'script');
-            l.crossOrigin = '';
-            document.head.appendChild(l);
+      // On-demand checkout preconnect/asset warmer (only triggered on /cart or after ADD TO BAG)
+      window.warmCheckoutAssets = function() {
+        if (window.__meenuCheckoutWarmed) return;
+        window.__meenuCheckoutWarmed = true;
+        try {
+          ['https://api.razorpay.com', 'https://checkout.razorpay.com'].forEach(function(origin) {
+            var pc = document.createElement('link');
+            pc.rel = 'preconnect';
+            pc.href = origin;
+            pc.crossOrigin = 'anonymous';
+            document.head.appendChild(pc);
           });
-        }
-
-        if (window.requestIdleCallback) {
-          window.requestIdleCallback(function() { setTimeout(prefetchCheckoutBundle, 600); });
-        } else {
-          setTimeout(prefetchCheckoutBundle, 1000);
-        }
-      })();
+        } catch(e) {}
+      };
+      {% if template.name == 'cart' %}
+        window.addEventListener('load', function() {
+          if (window.requestIdleCallback) {
+            window.requestIdleCallback(window.warmCheckoutAssets);
+          } else {
+            setTimeout(window.warmCheckoutAssets, 600);
+          }
+        });
+      {% endif %}
     </script>
 
     <script>

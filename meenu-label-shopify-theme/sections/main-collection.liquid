@@ -31,7 +31,7 @@
     <div class="product-grid" id="productGrid">
       {% if collection.products_count > 0 %}
         {% for product in collection.products %}
-          {% render 'product-card', product: product %}
+          {% render 'product-card', product: product, card_index: forloop.index %}
         {% endfor %}
       {% else %}
         <div style="grid-column: 1 / -1; text-align: center; padding: 70px 20px; background: #FFFFFF; border: 1px solid var(--border-color); border-radius: 8px;">
