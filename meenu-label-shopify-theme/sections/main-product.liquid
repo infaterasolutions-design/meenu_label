@@ -97,16 +97,6 @@
             <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.1em;">Awaiting Model Photography</span>
           </div>
         {% endif %}
-
-        {% if product.images.size > 1 %}
-          <!-- Prev / Next Navigation Arrows -->
-          <button type="button" class="pdp-gallery-arrow pdp-gallery-prev" onclick="event.preventDefault(); changeShopifyGalleryImage(-1, event)" aria-label="Previous photo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><polyline points="15 18 9 12 15 6"></polyline></svg>
-          </button>
-          <button type="button" class="pdp-gallery-arrow pdp-gallery-next" onclick="event.preventDefault(); changeShopifyGalleryImage(1, event)" aria-label="Next photo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width: 16px; height: 16px;"><polyline points="9 18 15 12 9 6"></polyline></svg>
-          </button>
-        {% endif %}
       </div>
 
       <!-- Multi-Image Thumbnails Rail (Cleanly Positioned Directly Below) -->
@@ -869,36 +859,7 @@
     }
   }
 
-  /* Gallery Arrows & Counter */
-  .pdp-gallery-arrow {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.92);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(0, 0, 0, 0.08);
-    color: #1A1A1A;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 5;
-    transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-  }
-  .pdp-gallery-arrow:hover {
-    background: #FFFFFF;
-    color: var(--accent-burgundy, #6E1A24);
-    transform: translateY(-50%) scale(1.08);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
-  }
-  .pdp-gallery-prev { left: 14px; }
-  .pdp-gallery-next { right: 14px; }
-
-    /* Main Gallery Image Frame (2:3 Atelier Portrait Aspect Ratio) */
+  /* Main Gallery Image Frame (2:3 Atelier Portrait Aspect Ratio) */
   .pdp-main-image-wrap {
     position: relative;
     width: 100%;
@@ -940,9 +901,6 @@
   }
   .pdp-slide:hover .pdp-main-image {
     transform: scale(1.02);
-  }
-  .pdp-gallery-arrow {
-    z-index: 10 !important;
   }
   .pdp-wishlist-toggle {
     z-index: 10 !important;
