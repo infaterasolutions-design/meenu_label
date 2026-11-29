@@ -64,9 +64,32 @@
     bottom: 14px !important;
     right: 14px !important;
   }
+  .crosssell-bf-tag {
+    display: inline-block;
+    margin: 4px 0 6px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #ECFDF3;
+    border: 1px solid #BBF7D0;
+    color: #166534;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
   @media (max-width: 768px) {
+    body.template-cart #floatingWaConcierge.floating-wa-concierge {
+      left: 14px !important;
+      right: auto !important;
+      bottom: 14px !important;
+      z-index: 160 !important;
+    }
+    body.template-cart #floatingWaConcierge .wa-popup-card {
+      left: 0 !important;
+      right: auto !important;
+      bottom: 62px !important;
+    }
     body.template-cart .cart-page-section {
-      padding-bottom: 100px !important;
+      padding-bottom: 110px !important;
     }
   }
 </style>
@@ -201,12 +224,23 @@
                             <h4 class="crosssell-card-title">{{ cur_product.title }}</h4>
                           </div>
                           <div>
+                            {% assign cur_list_cents = cur_product.price %}
+                            {% if featured_code != blank and featured_pct > 0 %}
+                              {% assign cur_mult = 100 | minus: featured_pct %}
+                              {% assign cur_net_rupees = cur_list_cents | divided_by: 100.0 | times: cur_mult | divided_by: 100.0 | round %}
+                              {% assign cur_net_cents = cur_net_rupees | times: 100 %}
+                            {% else %}
+                              {% assign cur_net_cents = cur_list_cents %}
+                            {% endif %}
                             <div class="crosssell-price-row">
-                              <span class="crosssell-price">{{ cur_product.price | money }}</span>
-                              {% if cur_product.compare_at_price > cur_product.price %}
-                                <span class="crosssell-mrp">{{ cur_product.compare_at_price | money }}</span>
+                              <span class="crosssell-price">{{ cur_list_cents | money_without_trailing_zeros }}</span>
+                              {% if cur_product.compare_at_price > cur_list_cents %}
+                                <span class="crosssell-mrp">{{ cur_product.compare_at_price | money_without_trailing_zeros }}</span>
                               {% endif %}
                             </div>
+                            {% if featured_code != blank and featured_pct > 0 %}
+                              <div class="crosssell-bf-tag">{{ featured_code }} Price: {{ cur_net_cents | money_without_trailing_zeros }}</div>
+                            {% endif %}
                             <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                           </div>
                         </div>
@@ -218,6 +252,7 @@
               {% endfor %}
 
               {% if rendered_count < 4 %}
+                {% assign fb_mult = 100 | minus: featured_pct %}
                 {% if rendered_count < 1 %}
                   <a href="/products/noor-chanderi-silk-straight-kurta-suit" class="crosssell-card">
                     <div class="crosssell-thumb-wrap">
@@ -234,6 +269,10 @@
                           <span class="crosssell-price">&#8377;2,999</span>
                           <span class="crosssell-mrp">&#8377;4,799</span>
                         </div>
+                        {% if featured_code != blank and featured_pct > 0 %}
+                          {% assign fb1_net = 299900 | divided_by: 100.0 | times: fb_mult | divided_by: 100.0 | round | times: 100 %}
+                          <div class="crosssell-bf-tag">{{ featured_code }} Price: {{ fb1_net | money_without_trailing_zeros }}</div>
+                        {% endif %}
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
                     </div>
@@ -256,6 +295,10 @@
                           <span class="crosssell-price">&#8377;2,399</span>
                           <span class="crosssell-mrp">&#8377;3,799</span>
                         </div>
+                        {% if featured_code != blank and featured_pct > 0 %}
+                          {% assign fb2_net = 239900 | divided_by: 100.0 | times: fb_mult | divided_by: 100.0 | round | times: 100 %}
+                          <div class="crosssell-bf-tag">{{ featured_code }} Price: {{ fb2_net | money_without_trailing_zeros }}</div>
+                        {% endif %}
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
                     </div>
@@ -278,6 +321,10 @@
                           <span class="crosssell-price">&#8377;3,199</span>
                           <span class="crosssell-mrp">&#8377;4,999</span>
                         </div>
+                        {% if featured_code != blank and featured_pct > 0 %}
+                          {% assign fb3_net = 319900 | divided_by: 100.0 | times: fb_mult | divided_by: 100.0 | round | times: 100 %}
+                          <div class="crosssell-bf-tag">{{ featured_code }} Price: {{ fb3_net | money_without_trailing_zeros }}</div>
+                        {% endif %}
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
                     </div>
@@ -300,6 +347,10 @@
                           <span class="crosssell-price">&#8377;2,499</span>
                           <span class="crosssell-mrp">&#8377;3,999</span>
                         </div>
+                        {% if featured_code != blank and featured_pct > 0 %}
+                          {% assign fb4_net = 249900 | divided_by: 100.0 | times: fb_mult | divided_by: 100.0 | round | times: 100 %}
+                          <div class="crosssell-bf-tag">{{ featured_code }} Price: {{ fb4_net | money_without_trailing_zeros }}</div>
+                        {% endif %}
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
                     </div>
@@ -967,7 +1018,10 @@
 
       activeAppliedCode = code;
       if (inp) inp.value = code;
-      try { sessionStorage.setItem('meenu_applied_coupon', code); } catch (e) {}
+      try {
+        sessionStorage.setItem('meenu_applied_coupon', code);
+        sessionStorage.removeItem('meenu_coupon_manually_removed');
+      } catch (e) {}
 
       if (btn) {
         btn.textContent = 'APPLYING...';
@@ -1012,7 +1066,10 @@
 
       activeAppliedCode = '';
       if (inp) inp.value = '';
-      try { sessionStorage.removeItem('meenu_applied_coupon'); } catch (e) {}
+      try {
+        sessionStorage.removeItem('meenu_applied_coupon');
+        sessionStorage.setItem('meenu_coupon_manually_removed', '1');
+      } catch (e) {}
 
       // Remove ?discount=... from URL without page reload
       try {
@@ -1146,17 +1203,27 @@
           urlCode = (params.get('discount') || '').trim().toUpperCase();
         } catch (e) {}
 
+        var manuallyRemoved = false;
+        try {
+          manuallyRemoved = sessionStorage.getItem('meenu_coupon_manually_removed') === '1';
+        } catch (e) {}
+
+        if (urlCode && !EXPIRED_CODES[urlCode]) {
+          manuallyRemoved = false;
+          try { sessionStorage.removeItem('meenu_coupon_manually_removed'); } catch (e) {}
+        }
+
         var saved = '';
         try {
           saved = (sessionStorage.getItem('meenu_applied_coupon') || '').trim().toUpperCase();
-          if (EXPIRED_CODES[saved]) {
+          if (EXPIRED_CODES[saved] || manuallyRemoved) {
             sessionStorage.removeItem('meenu_applied_coupon');
             saved = '';
           }
         } catch (e) {}
 
         var cookieCode = readDiscountCookie();
-        if (EXPIRED_CODES[cookieCode]) cookieCode = '';
+        if (EXPIRED_CODES[cookieCode] || manuallyRemoved) cookieCode = '';
 
         // 1. Always fetch freshest /cart.js in case back-navigation or /discount/ URL changed server cart
         try {
@@ -1186,6 +1253,15 @@
           }
         }
 
+        if (manuallyRemoved) {
+          activeAppliedCode = '';
+          if (serverApplicableCode) {
+            await syncDiscountWithShopify('');
+          }
+          renderCartPageSummary(latestCartData, '', null, true);
+          return;
+        }
+
         // Strip expired/dead codes from Shopify cart if no valid code is applied
         var hasDeadCodesOnly = !serverApplicableCode &&
           Array.isArray(latestCartData.discount_codes) &&
@@ -1196,13 +1272,21 @@
           await syncDiscountWithShopify('');
         }
 
+        var hasItems = Boolean(latestCartData && (latestCartData.item_count || 0) > 0);
+        var autoFeatured = (FEATURED_COUPON_CODE && FEATURED_COUPON_PERCENT > 0 && hasItems)
+          ? FEATURED_COUPON_CODE
+          : '';
+
         var targetCode = (urlCode && !EXPIRED_CODES[urlCode])
           ? urlCode
-          : (serverApplicableCode || saved || cookieCode);
+          : (serverApplicableCode || saved || cookieCode || autoFeatured);
 
         if (targetCode) {
           activeAppliedCode = targetCode;
-          try { sessionStorage.setItem('meenu_applied_coupon', targetCode); } catch (e) {}
+          try {
+            sessionStorage.setItem('meenu_applied_coupon', targetCode);
+            sessionStorage.removeItem('meenu_coupon_manually_removed');
+          } catch (e) {}
           if (targetCode !== serverApplicableCode) {
             await window.applyPageCoupon(targetCode, { silent: true });
           } else {

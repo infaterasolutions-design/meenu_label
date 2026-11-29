@@ -1755,6 +1755,7 @@ function applyGlobalCoupon(code) {
   }
 
   try {
+    sessionStorage.removeItem('meenu_coupon_manually_removed');
     sessionStorage.setItem('meenu_applied_coupon', code);
     if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(code).catch(function() {});
