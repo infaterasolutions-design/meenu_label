@@ -188,8 +188,8 @@
     </div>
 
     <!-- Navigation Chevrons -->
-    <button class="slider-chevron chevron-prev" onclick="prevSlide()" aria-label="Previous Slide">&#x2039;</button>
-    <button class="slider-chevron chevron-next" onclick="nextSlide()" aria-label="Next Slide">&#x203A;</button>
+    <button class="slider-chevron chevron-prev" onclick="prevSlide(true)" aria-label="Previous Slide">&#x2039;</button>
+    <button class="slider-chevron chevron-next" onclick="nextSlide(true)" aria-label="Next Slide">&#x203A;</button>
 
     <!-- Bottom Center Progress Dots -->
     <div class="slider-dots-wrap" id="sliderDots">
@@ -229,7 +229,8 @@
   });
 
   (function() {
-    window.currentSlide = window.currentSlide || 0;
+    window.__meenuHeroCarouselReady = true;
+    window.currentSlide = 0;
     var trackEl = document.getElementById('sliderTrack');
     var totalSlides = trackEl ? Math.max(1, trackEl.children.length) : {{ slide_count }};
     var stepPct = 100 / totalSlides;
@@ -259,14 +260,16 @@
       }
     };
 
-    window.nextSlide = function() {
+    window.nextSlide = function(isManual) {
       window.currentSlide = (window.currentSlide + 1) % totalSlides;
       window.updateSlider(true);
+      if (isManual) resetAuto();
     };
 
-    window.prevSlide = function() {
+    window.prevSlide = function(isManual) {
       window.currentSlide = (window.currentSlide - 1 + totalSlides) % totalSlides;
       window.updateSlider(true);
+      if (isManual) resetAuto();
     };
 
     window.goToSlide = function(idx) {

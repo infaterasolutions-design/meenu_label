@@ -574,100 +574,108 @@ function checkTricityPincode(pin) {
 }
 
 /* =========================================================================
-   5. SNITCH CINEMATIC HERO CAROUSEL CONTROLLER (FLIPKART-STYLE SLIDER COMPAT)
+   5. SNITCH CINEMATIC HERO CAROUSEL CONTROLLER (SAFE FALLBACK ONLY)
    ========================================================================= */
-window.currentSlide = window.currentSlide || 0;
-var totalSlides = 4;
-var slideInterval = 5000;
-var slideTimer = null;
+(function() {
+  if (window.__meenuHeroCarouselReady) return;
 
-function updateSlider(animate) {
-  if (typeof window.updateSlider === 'function' && window.updateSlider !== updateSlider) {
-    window.updateSlider(animate);
-    return;
+  window.currentSlide = window.currentSlide || 0;
+  var slideInterval = 5000;
+  var slideTimer = null;
+
+  function getSlideCount() {
+    var track = document.getElementById('sliderTrack');
+    return track && track.children.length ? track.children.length : 3;
   }
-  if (typeof loadDeferredHeroSlides === 'function') {
-    loadDeferredHeroSlides();
-  }
-  var track = document.getElementById('sliderTrack');
-  var dotsContainer = document.getElementById('sliderDots');
-  if (track) {
-    if (animate !== false) {
-      track.style.transition = 'transform 0.38s cubic-bezier(0.25, 1, 0.5, 1)';
-    } else {
-      track.style.transition = 'none';
-    }
-    track.style.transform = 'translate3d(-' + (window.currentSlide * 25) + '%, 0, 0)';
-  }
-  if (dotsContainer) {
-    var dots = dotsContainer.querySelectorAll('.slider-dot');
-    dots.forEach(function(dot, idx) {
-      if (idx === window.currentSlide) {
-        dot.classList.add('active');
-      } else {
-        dot.classList.remove('active');
+
+  if (typeof window.updateSlider !== 'function') {
+    window.updateSlider = function(animate) {
+      if (typeof window.loadDeferredHeroSlides === 'function') {
+        window.loadDeferredHeroSlides();
       }
-    });
+      var track = document.getElementById('sliderTrack');
+      var dotsContainer = document.getElementById('sliderDots');
+      var totalSlides = getSlideCount();
+      var stepPct = 100 / totalSlides;
+      if (track) {
+        track.style.transition = animate !== false
+          ? 'transform 0.38s cubic-bezier(0.25, 1, 0.5, 1)'
+          : 'none';
+        track.style.transform = 'translate3d(-' + (window.currentSlide * stepPct) + '%, 0, 0)';
+      }
+      if (dotsContainer) {
+        var dots = dotsContainer.querySelectorAll('.slider-dot');
+        dots.forEach(function(dot, idx) {
+          dot.classList.toggle('active', idx === window.currentSlide);
+        });
+      }
+    };
   }
-}
 
-function nextSlide() {
-  if (typeof window.nextSlide === 'function' && window.nextSlide !== nextSlide) {
-    window.nextSlide();
-    return;
+  if (typeof window.nextSlide !== 'function') {
+    window.nextSlide = function() {
+      var totalSlides = getSlideCount();
+      window.currentSlide = (window.currentSlide + 1) % totalSlides;
+      window.updateSlider(true);
+    };
   }
-  window.currentSlide = (window.currentSlide + 1) % totalSlides;
-  updateSlider(true);
-}
 
-function prevSlide() {
-  if (typeof window.prevSlide === 'function' && window.prevSlide !== prevSlide) {
-    window.prevSlide();
-    return;
+  if (typeof window.prevSlide !== 'function') {
+    window.prevSlide = function() {
+      var totalSlides = getSlideCount();
+      window.currentSlide = (window.currentSlide - 1 + totalSlides) % totalSlides;
+      window.updateSlider(true);
+    };
   }
-  window.currentSlide = (window.currentSlide - 1 + totalSlides) % totalSlides;
-  updateSlider(true);
-}
 
-function goToSlide(idx) {
-  if (typeof window.goToSlide === 'function' && window.goToSlide !== goToSlide) {
-    window.goToSlide(idx);
-    return;
+  if (typeof window.goToSlide !== 'function') {
+    window.goToSlide = function(idx) {
+      var totalSlides = getSlideCount();
+      window.currentSlide = Math.max(0, Math.min(totalSlides - 1, idx));
+      window.updateSlider(true);
+      resetAutoSlide();
+    };
   }
-  window.currentSlide = idx;
-  updateSlider(true);
-  resetAutoSlide();
-}
 
-function startAutoSlide() {
-  stopAutoSlide();
-  slideTimer = setInterval(nextSlide, slideInterval);
-}
-
-function stopAutoSlide() {
-  if (slideTimer) {
-    clearInterval(slideTimer);
-    slideTimer = null;
+  function startAutoSlide() {
+    stopAutoSlide();
+    slideTimer = setInterval(function() { window.nextSlide(); }, slideInterval);
   }
-}
 
-function resetAutoSlide() {
-  stopAutoSlide();
-  startAutoSlide();
-}
+  function stopAutoSlide() {
+    if (slideTimer) {
+      clearInterval(slideTimer);
+      slideTimer = null;
+    }
+  }
 
-function handleHeroSlideClick(el, e) {
-  if (typeof window.handleHeroSlideClick === 'function' && window.handleHeroSlideClick !== handleHeroSlideClick) {
-    return window.handleHeroSlideClick(el, e);
+  function resetAutoSlide() {
+    stopAutoSlide();
+    startAutoSlide();
   }
-  if (window.heroSliderDragged) {
-    window.heroSliderDragged = false;
-    if (e && e.preventDefault) e.preventDefault();
-    return;
+
+  if (typeof window.handleHeroSlideClick !== 'function') {
+    window.handleHeroSlideClick = function(el, e) {
+      if (window.heroSliderDragged) {
+        window.heroSliderDragged = false;
+        if (e && e.preventDefault) e.preventDefault();
+        return;
+      }
+      var url = el.getAttribute('data-href');
+      if (url) window.location.href = url;
+    };
   }
-  var url = el.getAttribute('data-href');
-  if (url) window.location.href = url;
-}
+
+  window.__meenuHeroFallbackInit = function() {
+    if (window.__meenuHeroCarouselReady) return;
+    var heroEl = document.getElementById('heroSlider');
+    if (heroEl) {
+      heroEl.addEventListener('mouseenter', stopAutoSlide);
+      heroEl.addEventListener('mouseleave', startAutoSlide);
+      startAutoSlide();
+    }
+  };
+})();
 
 /* =========================================================================
    6. CLIENT CARE POLICY MODAL CONTROLLER
@@ -728,12 +736,9 @@ document.addEventListener('DOMContentLoaded', function() {
   // Refresh cart state & count from Shopify backend
   refreshCartDrawer();
 
-  // Hero carousel auto slide
-  var heroEl = document.getElementById('heroSlider');
-  if (heroEl) {
-    heroEl.addEventListener('mouseenter', stopAutoSlide);
-    heroEl.addEventListener('mouseleave', startAutoSlide);
-    startAutoSlide();
+  // Hero carousel auto slide (fallback only if hero-editorial controller did not initialize)
+  if (typeof window.__meenuHeroFallbackInit === 'function') {
+    window.__meenuHeroFallbackInit();
   }
 });
 
