@@ -70,19 +70,19 @@
         "type": "text",
         "id": "featured_coupon_code",
         "label": "Featured Quick-Apply Coupon Code",
-        "default": "BF25"
+        "default": ""
       },
       {
         "type": "text",
         "id": "featured_coupon_label",
         "label": "Quick-Apply Button Label",
-        "default": "APPLY BF25 (25% OFF)"
+        "default": ""
       },
       {
         "type": "number",
         "id": "featured_coupon_percent",
         "label": "Featured Coupon Discount % (for instant cart preview)",
-        "default": 25
+        "default": 0
       }
     ]
   }

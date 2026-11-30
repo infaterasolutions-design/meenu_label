@@ -130,62 +130,33 @@
 
       <h1 class="pdp-title" id="pdpTitle">{{ product.title }}</h1>
 
-      {% assign pdp_coupon_code = settings.featured_coupon_code | default: 'BF25' | strip | upcase %}
-      {% assign pdp_coupon_pct = settings.featured_coupon_percent | default: 25 | plus: 0 %}
       {% assign pdp_v = product.selected_or_first_available_variant %}
       {% assign pdp_list_cents = pdp_v.price | default: product.price %}
       {% assign pdp_cmp_cents = pdp_v.compare_at_price | default: product.compare_at_price %}
-      {% assign pdp_has_promo = false %}
-      {% if pdp_coupon_code != blank and pdp_coupon_pct > 0 and pdp_v.available and is_coming_soon == false %}
-        {% assign pdp_has_promo = true %}
-        {% assign pdp_mult = 100 | minus: pdp_coupon_pct %}
-        {% assign pdp_net_rupees = pdp_list_cents | divided_by: 100.0 | times: pdp_mult | divided_by: 100.0 | round %}
-        {% assign pdp_net_cents = pdp_net_rupees | times: 100 %}
-        {% assign pdp_extra_save_cents = pdp_list_cents | minus: pdp_net_cents %}
-      {% else %}
-        {% assign pdp_net_cents = pdp_list_cents %}
-        {% assign pdp_extra_save_cents = 0 %}
-      {% endif %}
-      {% if pdp_cmp_cents > pdp_net_cents %}
-        {% assign pdp_total_pct = pdp_cmp_cents | minus: pdp_net_cents | times: 100.0 | divided_by: pdp_cmp_cents | round %}
-      {% elsif pdp_list_cents > pdp_net_cents %}
-        {% assign pdp_total_pct = pdp_coupon_pct %}
+      {% if pdp_cmp_cents > pdp_list_cents %}
+        {% assign pdp_total_pct = pdp_cmp_cents | minus: pdp_list_cents | times: 100.0 | divided_by: pdp_cmp_cents | round %}
       {% else %}
         {% assign pdp_total_pct = 0 %}
       {% endif %}
 
-      <!-- Unified Decision Block: Payable BF25 Price, Savings & Additional Benefits -->
+      <!-- Unified Decision Block: Price, MRP Savings & Additional Benefits -->
       <div class="pdp-unified-decision-card" id="pdpUnifiedDecisionCard">
         <div class="pdp-price-row">
-          <span class="pdp-price-main" id="pdpPriceMain">{{ pdp_net_cents | money_without_trailing_zeros }}</span>
-          {% if pdp_has_promo and pdp_list_cents > pdp_net_cents %}
-            <span class="pdp-price-list-strike" id="pdpListStrike" title="Listing Price">{{ pdp_list_cents | money_without_trailing_zeros }}</span>
-          {% else %}
-            <span class="pdp-price-list-strike" id="pdpListStrike" style="display:none;"></span>
-          {% endif %}
+          <span class="pdp-price-main" id="pdpPriceMain">{{ pdp_list_cents | money_without_trailing_zeros }}</span>
           {% if pdp_cmp_cents > pdp_list_cents %}
             <span class="pdp-price-mrp" id="pdpPriceMrp" title="MRP">{{ pdp_cmp_cents | money_without_trailing_zeros }}</span>
           {% else %}
             <span class="pdp-price-mrp" id="pdpPriceMrp" style="display:none;"></span>
           {% endif %}
           {% if pdp_total_pct > 0 %}
-            <span class="pdp-price-discount" id="pdpDiscount">{% if pdp_has_promo and pdp_cmp_cents > pdp_list_cents %}Total ~{{ pdp_total_pct }}% OFF{% else %}{{ pdp_total_pct }}% OFF{% endif %}</span>
+            <span class="pdp-price-discount" id="pdpDiscount">{{ pdp_total_pct }}% OFF</span>
           {% else %}
             <span class="pdp-price-discount" id="pdpDiscount" style="display:none;"></span>
-          {% endif %}
-          {% if pdp_has_promo and pdp_extra_save_cents > 0 %}
-            <span class="pdp-extra-save-pill" id="pdpExtraSavePill">Save {{ pdp_extra_save_cents | money_without_trailing_zeros }} extra with {{ pdp_coupon_code }}</span>
-          {% else %}
-            <span class="pdp-extra-save-pill" id="pdpExtraSavePill" style="display:none;"></span>
           {% endif %}
         </div>
 
         <div class="pdp-tax-note" id="pdpTaxNote">
-          {% if pdp_has_promo %}
-            Includes <strong>{{ pdp_coupon_code }} ({{ pdp_coupon_pct }}% OFF)</strong> &bull; Inclusive of all taxes &bull; Free Pan-India Shipping
-          {% else %}
-            Inclusive of all taxes &bull; Free Pan-India Shipping
-          {% endif %}
+          Inclusive of all taxes &bull; Free Pan-India Shipping
         </div>
 
         <div class="pdp-benefits-box open" id="pdpBenefitsBox">
@@ -193,19 +164,10 @@
             <span class="pdp-benefits-toggle-left">
               <span class="pdp-benefits-spark" aria-hidden="true">&#10024;</span>
               <span>Additional Benefits</span>
-              {% if pdp_has_promo %}
-                <span class="pdp-benefits-badge">{{ pdp_coupon_code }} Auto-Applied</span>
-              {% endif %}
             </span>
             <span class="pdp-benefits-chevron" aria-hidden="true">&#9662;</span>
           </button>
           <div class="pdp-benefits-rows">
-            {% if pdp_has_promo %}
-              <div class="pdp-benefit-line" onclick="applyGlobalCoupon('{{ pdp_coupon_code }}')" title="Click to apply {{ pdp_coupon_code }}">
-                <span class="pdp-benefit-code">{{ pdp_coupon_code }} (Flat {{ pdp_coupon_pct }}% OFF)</span>
-                <span class="pdp-benefit-desc">&mdash; Auto-applied in Bag &amp; Buy Now</span>
-              </div>
-            {% endif %}
             <div class="pdp-benefit-line pdp-benefit-meta-row">
               <span>Cash on Delivery &amp; UPI Available</span>
               <span aria-hidden="true">&bull;</span>
@@ -306,7 +268,7 @@
           {% else %}
             <div class="pdp-cta-pair" id="pdpCtaPair" {% unless product.selected_or_first_available_variant.available %}style="display:none;"{% endunless %}>
               <button type="submit" id="pdpAddToCartBtn" class="pdp-btn-primary" aria-label="Add to Shopping Bag">ADD TO BAG</button>
-              <button type="button" id="pdpBuyNowBtn" class="pdp-btn-buy" onclick="buyShopifyProductNow()">BUY NOW at {{ pdp_net_cents | money_without_trailing_zeros }} &rarr;</button>
+              <button type="button" id="pdpBuyNowBtn" class="pdp-btn-buy" onclick="buyShopifyProductNow()">BUY NOW at {{ pdp_list_cents | money_without_trailing_zeros }} &rarr;</button>
             </div>
 
             <!-- Direct WhatsApp Concierge Restock Button -->
@@ -494,13 +456,9 @@
 <!-- Mobile Sticky Action Bar (Flipkart Style: Cart & Buy Now) -->
 <div class="pdp-mobile-sticky-bar" id="pdpMobileStickyBar">
   <!-- Slim Offer Strip on Mobile Sticky Bar -->
-  <div class="pdp-sticky-offer-strip" onclick="applyGlobalCoupon('{{ pdp_coupon_code }}')" style="background:#FAF8F5; color:#141210; border-bottom:1px solid #E8E2D8; cursor:pointer;" title="Click to apply {{ pdp_coupon_code }}">
+  <div class="pdp-sticky-offer-strip" style="background:#FAF8F5; color:#141210; border-bottom:1px solid #E8E2D8;">
     <span style="margin-right:4px; color:#9E7D47;">&#10024;</span>
-    {% if pdp_has_promo %}
-      <span id="pdpStickyOfferText">With <strong>{{ pdp_coupon_code }}</strong>: <strong id="pdpStickyOfferPrice">{{ pdp_net_cents | money_without_trailing_zeros | replace: 'Rs. ', '&#8377;' }}</strong> ({{ pdp_coupon_pct }}% OFF Auto-Applied)</span>
-    {% else %}
-      <span>Mohali Atelier &bull; Dispatch in 24 Hrs &bull; COD &amp; UPI</span>
-    {% endif %}
+    <span>Ready Stock &bull; COD &amp; Free Express Delivery</span>
   </div>
   <div class="pdp-sticky-bar-inner">
     
@@ -642,7 +600,7 @@
     font-weight: 800;
   }
 
-  /* Unified Decision Block: Payable BF25 Price, Savings & Additional Benefits */
+  /* Unified Decision Block: Price, MRP Savings & Additional Benefits */
   .pdp-unified-decision-card {
     background: #FAF8F5;
     border: 1px solid #E5DED2;
@@ -1494,8 +1452,6 @@
 <script>
   var currentSelectedVariantId = {{ product.selected_or_first_available_variant.id | default: 'null' }};
   var currentSelectedSizeTitle = '{{ product.selected_or_first_available_variant.title | default: "M" }}';
-  var PDP_COUPON_CODE = {{ pdp_coupon_code | json }};
-  var PDP_COUPON_PCT = {{ pdp_coupon_pct | json }};
   var PDP_IS_COMING_SOON = {{ is_coming_soon | json }};
   var PDP_CURRENCY_PREFIX = {{ 0 | money_without_trailing_zeros | remove: '0' | json }};
   var pdpVariantsMap = {
@@ -1545,25 +1501,15 @@
     var listCents = v ? v.price : {{ product.price | default: 0 }};
     var cmpCents = v ? v.compareAt : {{ product.compare_at_price | default: 0 }};
     var avail = v ? v.available : {{ product.selected_or_first_available_variant.available | default: false | json }};
-    var hasPromo = Boolean(PDP_COUPON_CODE && PDP_COUPON_PCT > 0 && avail && !PDP_IS_COMING_SOON);
-    var netRupees = hasPromo
-      ? Math.round((listCents / 100) * (100 - PDP_COUPON_PCT) / 100)
-      : Math.round(listCents / 100);
-    var netCents = netRupees * 100;
-    var extraSaveCents = hasPromo ? Math.max(0, listCents - netCents) : 0;
     var totalPct = 0;
-    if (cmpCents > netCents) {
-      totalPct = Math.round(((cmpCents - netCents) * 100) / cmpCents);
-    } else if (listCents > netCents) {
-      totalPct = PDP_COUPON_PCT;
+    if (cmpCents > listCents) {
+      totalPct = Math.round(((cmpCents - listCents) * 100) / cmpCents);
     }
     return {
       listCents: listCents,
       cmpCents: cmpCents,
-      netCents: netCents,
-      extraSaveCents: extraSaveCents,
+      netCents: listCents,
       totalPct: totalPct,
-      hasPromo: hasPromo,
       available: avail
     };
   }
@@ -1571,23 +1517,12 @@
   function updatePdpDynamicPricing(variantId) {
     var p = getPdpComputedPrices(variantId);
     var mainEl = document.getElementById('pdpPriceMain');
-    var listStrikeEl = document.getElementById('pdpListStrike');
     var mrpEl = document.getElementById('pdpPriceMrp');
     var discEl = document.getElementById('pdpDiscount');
-    var savePillEl = document.getElementById('pdpExtraSavePill');
     var taxEl = document.getElementById('pdpTaxNote');
     var buyBtn = document.getElementById('pdpBuyNowBtn');
-    var stickyOfferPrice = document.getElementById('pdpStickyOfferPrice');
 
-    if (mainEl) mainEl.textContent = formatPdpMoney(p.netCents);
-    if (listStrikeEl) {
-      if (p.hasPromo && p.listCents > p.netCents) {
-        listStrikeEl.textContent = formatPdpMoney(p.listCents);
-        listStrikeEl.style.display = '';
-      } else {
-        listStrikeEl.style.display = 'none';
-      }
-    }
+    if (mainEl) mainEl.textContent = formatPdpMoney(p.listCents);
     if (mrpEl) {
       if (p.cmpCents > p.listCents) {
         mrpEl.textContent = formatPdpMoney(p.cmpCents);
@@ -1598,31 +1533,17 @@
     }
     if (discEl) {
       if (p.totalPct > 0) {
-        discEl.textContent = (p.hasPromo && p.cmpCents > p.listCents ? 'Total ~' : '') + p.totalPct + '% OFF';
+        discEl.textContent = p.totalPct + '% OFF';
         discEl.style.display = '';
       } else {
         discEl.style.display = 'none';
       }
     }
-    if (savePillEl) {
-      if (p.hasPromo && p.extraSaveCents > 0) {
-        savePillEl.textContent = 'Save ' + formatPdpMoney(p.extraSaveCents) + ' extra with ' + PDP_COUPON_CODE;
-        savePillEl.style.display = '';
-      } else {
-        savePillEl.style.display = 'none';
-      }
-    }
     if (taxEl) {
-      taxEl.innerHTML = p.hasPromo
-        ? 'Includes <strong>' + PDP_COUPON_CODE + ' (' + PDP_COUPON_PCT + '% OFF)</strong> &bull; Inclusive of all taxes &bull; Free Pan-India Shipping'
-        : 'Inclusive of all taxes &bull; Free Pan-India Shipping';
+      taxEl.innerHTML = 'Inclusive of all taxes &bull; Free Pan-India Shipping';
     }
     if (buyBtn && !buyBtn.disabled) {
-      buyBtn.innerHTML = 'BUY NOW at ' + formatPdpMoney(p.netCents) + ' &rarr;';
-    }
-    if (stickyOfferPrice) {
-      var netRupees = Math.round((Number(p.netCents) || 0) / 100);
-      stickyOfferPrice.textContent = '\u20B9' + netRupees.toLocaleString('en-IN');
+      buyBtn.innerHTML = 'BUY NOW at ' + formatPdpMoney(p.listCents) + ' &rarr;';
     }
   }
 
@@ -1899,7 +1820,7 @@
 
   function resetPdpButtons() {
     var p = getPdpComputedPrices(currentSelectedVariantId);
-    var buyLabel = 'BUY NOW at ' + formatPdpMoney(p.netCents) + ' &rarr;';
+    var buyLabel = 'BUY NOW at ' + formatPdpMoney(p.listCents) + ' &rarr;';
     var mainAddBtn = document.getElementById('pdpAddToCartBtn');
     if (mainAddBtn) {
       mainAddBtn.disabled = false;
@@ -1935,16 +1856,12 @@
     try {
       var manuallyRemoved = sessionStorage.getItem('meenu_coupon_manually_removed') === '1';
       var saved = (sessionStorage.getItem('meenu_applied_coupon') || '').trim().toUpperCase();
-      if (saved === 'FIRST500' || saved === 'USEUPI100' || saved === 'UPI100' || saved === 'RESET') {
+      if (saved === 'FIRST500' || saved === 'USEUPI100' || saved === 'UPI100' || saved === 'RESET' || saved === 'BF25') {
         sessionStorage.removeItem('meenu_applied_coupon');
         saved = '';
       }
-      if (!manuallyRemoved) {
-        codeToApply = saved || ((PDP_COUPON_CODE && PDP_COUPON_PCT > 0) ? PDP_COUPON_CODE : '');
-      }
-      if (codeToApply) {
-        sessionStorage.setItem('meenu_applied_coupon', codeToApply);
-        sessionStorage.removeItem('meenu_coupon_manually_removed');
+      if (!manuallyRemoved && saved) {
+        codeToApply = saved;
       }
     } catch (e) {}
 
@@ -2157,14 +2074,10 @@
 
   function initPdpCouponState() {
     try {
-      var manuallyRemoved = sessionStorage.getItem('meenu_coupon_manually_removed') === '1';
-      var saved = sessionStorage.getItem('meenu_applied_coupon');
-      if (saved === 'FIRST500' || saved === 'USEUPI100' || saved === 'UPI100' || saved === 'RESET') {
+      var saved = (sessionStorage.getItem('meenu_applied_coupon') || '').trim().toUpperCase();
+      if (saved === 'FIRST500' || saved === 'USEUPI100' || saved === 'UPI100' || saved === 'RESET' || saved === 'BF25') {
         sessionStorage.removeItem('meenu_applied_coupon');
-        saved = null;
-      }
-      if (!saved && !manuallyRemoved && PDP_COUPON_CODE && PDP_COUPON_PCT > 0) {
-        saved = PDP_COUPON_CODE;
+        saved = '';
       }
       if (saved) {
         var input = document.getElementById('pdpCouponInput');
@@ -2199,30 +2112,21 @@
       stickyBuyBtn.innerHTML = '<span class="sticky-buy-text-main">CHECKOUT...</span>';
     }
 
-    // Check for applied coupon code (Auto-apply active promo code unless manually removed)
+    // Check for any manually applied coupon code
     var appliedCoupon = '';
-    var manuallyRemoved = false;
     try {
-      manuallyRemoved = sessionStorage.getItem('meenu_coupon_manually_removed') === '1';
-      appliedCoupon = sessionStorage.getItem('meenu_applied_coupon') || '';
-      if (appliedCoupon === 'FIRST500' || appliedCoupon === 'USEUPI100' || appliedCoupon === 'UPI100' || appliedCoupon === 'RESET') {
+      appliedCoupon = (sessionStorage.getItem('meenu_applied_coupon') || '').trim().toUpperCase();
+      if (appliedCoupon === 'FIRST500' || appliedCoupon === 'USEUPI100' || appliedCoupon === 'UPI100' || appliedCoupon === 'RESET' || appliedCoupon === 'BF25') {
+        sessionStorage.removeItem('meenu_applied_coupon');
         appliedCoupon = '';
       }
     } catch(e) {}
     if (!appliedCoupon) {
       var couponInp = document.getElementById('pdpCouponInput');
       if (couponInp && couponInp.value.trim()) {
-        appliedCoupon = couponInp.value.trim().toUpperCase();
+        var inpVal = couponInp.value.trim().toUpperCase();
+        if (inpVal !== 'BF25') appliedCoupon = inpVal;
       }
-    }
-    if (!appliedCoupon && !manuallyRemoved && PDP_COUPON_CODE && PDP_COUPON_PCT > 0) {
-      appliedCoupon = PDP_COUPON_CODE;
-    }
-    if (appliedCoupon) {
-      try {
-        sessionStorage.setItem('meenu_applied_coupon', appliedCoupon);
-        sessionStorage.removeItem('meenu_coupon_manually_removed');
-      } catch(e) {}
     }
 
     var targetCheckoutUrl = '/cart/' + currentSelectedVariantId + ':1';

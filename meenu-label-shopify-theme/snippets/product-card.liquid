@@ -117,14 +117,5 @@
         {{ product.variants | json }}
       </script>
     </div>
-    {% assign bf_code = settings.featured_coupon_code | default: 'BF25' | strip | upcase %}
-    {% assign bf_pct = settings.featured_coupon_percent | default: 25 | plus: 0 %}
-    {% if bf_code != blank and bf_pct > 0 and product.available and is_coming_soon == false %}
-      {% assign bf_mult = 100 | minus: bf_pct %}
-      {% assign bf_net_rupees = product.price | divided_by: 100.0 | times: bf_mult | divided_by: 100.0 | round %}
-      <div class="card-bf-net-tag">
-        {{ bf_code }} Price: <strong>{{ bf_net_rupees | times: 100 | money_without_trailing_zeros }}</strong> in Bag
-      </div>
-    {% endif %}
   </div>
 </div>

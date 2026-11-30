@@ -1,11 +1,4 @@
-{%- assign show_bf = section.settings.show_black_friday_slide -%}
-{%- if show_bf == nil -%}
-  {%- assign show_bf = true -%}
-{%- endif -%}
 {%- assign slide_count = 3 -%}
-{%- if show_bf -%}
-  {%- assign slide_count = 4 -%}
-{%- endif -%}
 {%- assign track_width_pct = slide_count | times: 100 -%}
 {%- assign slide_width_pct = 100.0 | divided_by: slide_count -%}
 
@@ -116,14 +109,9 @@
     aspect-ratio: 1824 / 862 !important;
     height: auto !important;
   }
-  .snitch-slide.snitch-slide-hero1 {
-    background-image: url('{{ "banner_black_friday.jpg" | asset_url }}');
-  }
-  {% unless show_bf %}
   .snitch-slide.snitch-slide-hero2 {
     background-image: url('{{ "banner_grace_in_every_drape.jpg" | asset_url }}');
   }
-  {% endunless %}
 }
 @media (max-width: 768px) {
   .snitch-hero-viewport {
@@ -135,11 +123,6 @@
     max-width: 100% !important;
   }
   .slider-chevron { display: none !important; }
-  .snitch-slide.snitch-slide-hero1 {
-    background-image: url('{{ "banner_black_friday_mob.jpg" | asset_url }}') !important;
-    background-size: cover !important;
-    background-position: center top !important;
-  }
   .snitch-slide.snitch-slide-hero2 {
     background-image: url('{{ "banner_grace_in_every_drape_mob.jpg" | asset_url }}') !important;
     background-size: cover !important;
@@ -190,22 +173,16 @@
   <div class="snitch-hero-viewport" id="heroSlider">
     <div class="snitch-track" id="sliderTrack" data-slide-count="{{ slide_count }}">
       
-      {% if show_bf %}
-        <!-- Slide 1 (Optional Seasonal Sale): Black Friday Sale (LCP Preloaded Hero Banner) -->
-        <div class="snitch-slide snitch-slide-hero1" data-href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" data-coupon="BF25" onclick="handleHeroSlideClick(this, event)" style="cursor: pointer;" title="Black Friday Sale - Flat 25% OFF • Code: BF25">
-        </div>
-      {% endif %}
-
-      <!-- Slide 2 (or Slide 1 when Black Friday toggled off): Grace in Every Drape -->
-      <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" {% if show_bf %}data-bg-desktop="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}"{% endif %} style="cursor: pointer;" title="Shop Grace in Every Drape">
+      <!-- Slide 1 (LCP Preloaded Hero Banner): Grace in Every Drape -->
+      <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" style="cursor: pointer;" title="Shop Grace in Every Drape">
       </div>
 
-      <!-- Slide 3: Everyday Dresses -->
+      <!-- Slide 2: Everyday Dresses -->
       <div class="snitch-slide snitch-slide-hero3" data-href="/collections/dresses" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_everyday_dresses.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_everyday_dresses_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Everyday Dresses Collection">
       </div>
 
-      <!-- Slide 4: Chic Yellow Co-Ord Sets -->
-      <div class="snitch-slide snitch-slide-hero4" data-href="/collections/co-ord-sets" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_chic_yellow_coord.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_chic_yellow_coord_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Chic Yellow Co-Ord Collection">
+      <!-- Slide 3: Chic Co-Ord Sets -->
+      <div class="snitch-slide snitch-slide-hero4" data-href="/collections/co-ord-sets" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_chic_yellow_coord.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_chic_yellow_coord_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Chic Co-Ord Collection">
       </div>
 
     </div>
@@ -223,20 +200,12 @@
   </div>
 
   <!-- High-Contrast Docked HTML CTA Strip Directly Below Hero Artwork (Zero Image Occlusion) -->
-  <div class="hero-bottom-cta-bar {% unless show_bf %}is-classic{% endunless %}">
-    {% if show_bf %}
-      <span class="hero-cta-promo-note">BLACK FRIDAY EVENT &bull; FLAT 25% OFF WITH CODE BF25</span>
-      <a href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" class="hero-cta-pill" onclick="applyGlobalCoupon && applyGlobalCoupon('BF25')">
-        <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
-        <span aria-hidden="true">&rarr;</span>
-      </a>
-    {% else %}
-      <span class="hero-cta-promo-note">LIMITED BATCH COUTURE &bull; PURE BREATHABLE SILKS</span>
-      <a href="/collections/all" class="hero-cta-pill">
-        <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
-        <span aria-hidden="true">&rarr;</span>
-      </a>
-    {% endif %}
+  <div class="hero-bottom-cta-bar is-classic">
+    <span class="hero-cta-promo-note">LIMITED BATCH COUTURE &bull; PURE BREATHABLE SILKS</span>
+    <a href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" class="hero-cta-pill">
+      <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
+      <span aria-hidden="true">&rarr;</span>
+    </a>
   </div>
 </section>
 
@@ -328,11 +297,6 @@
         window.heroSliderDragged = false;
         if (e && e.preventDefault) e.preventDefault();
         return;
-      }
-      var promo = el.getAttribute('data-coupon');
-      if (promo) {
-        try { sessionStorage.setItem('meenu_applied_coupon', promo.trim().toUpperCase()); } catch(err) {}
-        if (typeof applyGlobalCoupon === 'function') applyGlobalCoupon(promo);
       }
       var url = el.getAttribute('data-href');
       if (url) window.location.href = url;
@@ -503,12 +467,6 @@
 {
   "name": "Snitch Luxury Carousel",
   "settings": [
-    {
-      "type": "checkbox",
-      "id": "show_black_friday_slide",
-      "label": "Show Black Friday Sale Banner as Slide 1 (Uncheck after Nov 30)",
-      "default": true
-    },
     {
       "type": "text",
       "id": "bf_cta_label",

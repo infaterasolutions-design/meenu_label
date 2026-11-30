@@ -8535,30 +8535,4 @@ html, body {
   }
 }
 
-/* Product Card Promo Net Price Clarifier */
-.card-bf-net-tag {
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 2px 7px;
-  border-radius: 4px;
-  background: #F0FDF4;
-  border: 1px solid #BBF7D0;
-  color: #2B6E44;
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-  line-height: 1.35;
-  font-variant-numeric: lining-nums proportional-nums;
-}
-.card-bf-net-tag strong {
-  font-weight: 700;
-  color: #1B4D30;
-}
-@media (max-width: 480px) {
-  .card-bf-net-tag {
-    font-size: 9.8px;
-    padding: 2px 6px;
-  }
-}
 

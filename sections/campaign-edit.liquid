@@ -84,17 +84,6 @@
     font-weight: 700 !important;
     white-space: nowrap !important;
   }
-  .campaign-bf-pill {
-    font-size: 10.5px !important;
-    background: rgba(232, 211, 185, 0.18) !important;
-    color: #E8D3B9 !important;
-    border: 1px solid rgba(232, 211, 185, 0.4) !important;
-    padding: 2px 8px !important;
-    border-radius: 12px !important;
-    font-weight: 700 !important;
-    letter-spacing: 0.04em !important;
-    white-space: nowrap !important;
-  }
   .campaign-hero-actions {
     display: flex !important;
     align-items: center !important;
@@ -280,10 +269,6 @@
   }
 </style>
 
-{%- assign c_coupon_code = settings.featured_coupon_code | default: 'BF25' | strip | upcase -%}
-{%- assign c_coupon_pct = settings.featured_coupon_percent | default: 25 | plus: 0 -%}
-{%- assign c_mult = 100 | minus: c_coupon_pct -%}
-
 {%- comment -%} Resolve live Shopify products cleanly for Cards 1, 2, 3 {%- endcomment -%}
 {%- assign c1_prod = section.settings.card1_product | default: all_products['the-royal-wine-chanderi-festive-suit'] -%}
 {%- assign c1_url = '/products/the-royal-wine-chanderi-festive-suit' -%}
@@ -291,7 +276,6 @@
 {%- assign c1_price_str = '₹2,799' -%}
 {%- assign c1_mrp_str = '₹4,499' -%}
 {%- assign c1_savings = 38 -%}
-{%- assign c1_bf_str = '' -%}
 {%- if c1_prod != blank and c1_prod.id != blank -%}
   {%- assign c1_url = c1_prod.url -%}
   {%- assign c1_title = c1_prod.title -%}
@@ -302,10 +286,6 @@
   {%- else -%}
     {%- assign c1_mrp_str = '' -%}
     {%- assign c1_savings = 0 -%}
-  {%- endif -%}
-  {%- if c_coupon_code != blank and c_coupon_pct > 0 -%}
-    {%- assign c1_bf_rupees = c1_prod.price | divided_by: 100.0 | times: c_mult | divided_by: 100.0 | round -%}
-    {%- assign c1_bf_str = c1_bf_rupees | times: 100 | money_without_trailing_zeros -%}
   {%- endif -%}
 {%- else -%}
   {%- if section.settings.card1_url != blank and section.settings.card1_url != '#' and section.settings.card1_url != '/collections/all' -%}
@@ -326,7 +306,6 @@
 {%- assign c2_price_str = '₹2,399' -%}
 {%- assign c2_mrp_str = '₹3,799' -%}
 {%- assign c2_savings = 37 -%}
-{%- assign c2_bf_str = '' -%}
 {%- if c2_prod != blank and c2_prod.id != blank -%}
   {%- assign c2_url = c2_prod.url -%}
   {%- assign c2_title = c2_prod.title -%}
@@ -338,10 +317,6 @@
     {%- assign c2_mrp_str = '' -%}
     {%- assign c2_savings = 0 -%}
   {%- endif -%}
-  {%- if c_coupon_code != blank and c_coupon_pct > 0 -%}
-    {%- assign c2_bf_rupees = c2_prod.price | divided_by: 100.0 | times: c_mult | divided_by: 100.0 | round -%}
-    {%- assign c2_bf_str = c2_bf_rupees | times: 100 | money_without_trailing_zeros -%}
-  {%- endif -%}
 {%- endif -%}
 
 {%- assign c3_prod = section.settings.card3_product | default: all_products['white-porcelain-floral-wrap-dress'] -%}
@@ -350,7 +325,6 @@
 {%- assign c3_price_str = '₹2,399' -%}
 {%- assign c3_mrp_str = '₹3,799' -%}
 {%- assign c3_savings = 37 -%}
-{%- assign c3_bf_str = '' -%}
 {%- if c3_prod != blank and c3_prod.id != blank -%}
   {%- assign c3_url = c3_prod.url -%}
   {%- assign c3_title = c3_prod.title -%}
@@ -361,10 +335,6 @@
   {%- else -%}
     {%- assign c3_mrp_str = '' -%}
     {%- assign c3_savings = 0 -%}
-  {%- endif -%}
-  {%- if c_coupon_code != blank and c_coupon_pct > 0 -%}
-    {%- assign c3_bf_rupees = c3_prod.price | divided_by: 100.0 | times: c_mult | divided_by: 100.0 | round -%}
-    {%- assign c3_bf_str = c3_bf_rupees | times: 100 | money_without_trailing_zeros -%}
   {%- endif -%}
 {%- endif -%}
 
@@ -395,9 +365,6 @@
           {%- endif -%}
           {%- if c1_savings > 0 -%}
             <span class="campaign-discount-pill">{{ c1_savings }}% OFF</span>
-          {%- endif -%}
-          {%- if c1_bf_str != blank -%}
-            <span class="campaign-bf-pill">CODE {{ c_coupon_code }}: {{ c1_bf_str }}</span>
           {%- endif -%}
           <span style="font-size:12px; color:rgba(255,255,255,0.7);">&bull; {{ section.settings.card1_fabric | default: 'Handcrafted Chanderi &amp; Zari' }}</span>
         </div>
@@ -436,9 +403,6 @@
               {%- if c2_savings > 0 -%}
                 <span class="campaign-discount-pill">{{ c2_savings }}% OFF</span>
               {%- endif -%}
-              {%- if c2_bf_str != blank -%}
-                <span class="campaign-bf-pill">{{ c_coupon_code }}: {{ c2_bf_str }}</span>
-              {%- endif -%}
             </div>
             <a href="{{ c2_url }}" class="btn-campaign-sub">
               <span>SHOP LOOK</span>
@@ -467,9 +431,6 @@
               {%- endif -%}
               {%- if c3_savings > 0 -%}
                 <span class="campaign-discount-pill">{{ c3_savings }}% OFF</span>
-              {%- endif -%}
-              {%- if c3_bf_str != blank -%}
-                <span class="campaign-bf-pill">{{ c_coupon_code }}: {{ c3_bf_str }}</span>
               {%- endif -%}
             </div>
             <a href="{{ c3_url }}" class="btn-campaign-sub">

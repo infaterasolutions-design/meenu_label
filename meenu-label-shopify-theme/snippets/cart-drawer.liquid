@@ -1,5 +1,5 @@
-{% assign drawer_featured_code = settings.featured_coupon_code | default: 'BF25' | strip | upcase %}
-{% assign drawer_featured_pct = settings.featured_coupon_percent | default: 25 | plus: 0 %}
+{% assign drawer_featured_code = settings.featured_coupon_code | strip | upcase %}
+{% assign drawer_featured_pct = settings.featured_coupon_percent | default: 0 | plus: 0 %}
 {% assign drawer_active_code = '' %}
 {% for disc in cart.discount_applications %}
   {% if drawer_active_code == blank and disc.title != blank %}
@@ -68,16 +68,18 @@
     <!-- Coupon Apply System in Drawer -->
     <div style="margin-bottom: 10px;">
       <div style="display: flex; gap: 6px;">
-        <input type="text" id="cartDrawerCouponInput" placeholder="Enter coupon code (e.g. {{ drawer_featured_code }})" value="{{ drawer_active_code | escape }}" style="flex: 1; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; background: #FFF; outline: none; color: #1E1C19;">
+        <input type="text" id="cartDrawerCouponInput" placeholder="Enter coupon code" value="{{ drawer_active_code | escape }}" style="flex: 1; padding: 8px 10px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; background: #FFF; outline: none; color: #1E1C19;">
         <button type="button" id="cartDrawerCouponBtn" onclick="applyCartDrawerCoupon()" style="padding: 8px 14px; background: {% if drawer_active_code != blank %}#15803D{% else %}#1E1C19{% endif %}; color: #FFF; border: none; border-radius: 4px; font-size: 11px; font-weight: 700; cursor: pointer; text-transform: uppercase;">{% if drawer_active_code != blank %}&#10003; APPLIED{% else %}APPLY{% endif %}</button>
       </div>
-      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-top:6px;">
-        <div id="cartDrawerQuickOfferWrap" style="display:{% if drawer_active_code == drawer_featured_code %}none{% else %}flex{% endif %}; align-items:center; gap:6px;">
+      <div style="display:flex; align-items:center; justify-content:flex-end; gap:6px; margin-top:6px;">
+        {% if drawer_featured_code != blank and drawer_featured_pct > 0 %}
+        <div id="cartDrawerQuickOfferWrap" style="display:{% if drawer_active_code == drawer_featured_code %}none{% else %}flex{% endif %}; align-items:center; gap:6px; margin-right:auto;">
           <span style="font-size:10px; color:var(--text-muted); text-transform:uppercase; letter-spacing:0.04em;">Offer:</span>
           <button type="button" onclick="quickApplyDrawerCoupon('{{ drawer_featured_code }}')" style="background:#FFFBEB; border:1px dashed #D97706; border-radius:12px; padding:2px 8px; font-size:10px; font-weight:700; color:#8C6212; cursor:pointer; display:inline-flex; align-items:center; gap:3px;">
             <span>APPLY {{ drawer_featured_code }} ({{ drawer_featured_pct }}% OFF)</span>
           </button>
         </div>
+        {% endif %}
         <button type="button" id="cartDrawerRemoveCouponBtn" onclick="removeCartDrawerCoupon()" style="display:{% if drawer_active_code != blank %}inline-block{% else %}none{% endif %}; background:#FEF2F2; border:1px solid #FECACA; color:#B91C1C; border-radius:4px; padding:2px 8px; font-size:10px; font-weight:700; cursor:pointer;">&times; Remove</button>
       </div>
       <div id="cartDrawerCouponFeedback" style="font-size: 11px; font-weight: 600; margin-top: 6px; color: #15803D; {% unless drawer_active_code != blank and cart.total_discount > 0 %}display: none;{% endunless %}">
@@ -107,8 +109,8 @@
 
 <script>
   (function() {
-    var EXPIRED_DRAWER_CODES = { 'FIRST500': true, 'USEUPI100': true, 'UPI100': true, 'RESET': true };
-    var DRAWER_PROMO_RULES = { 'BF25': { pct: 25, label: '25% OFF' } };
+    var EXPIRED_DRAWER_CODES = { 'BF25': true, 'FIRST500': true, 'USEUPI100': true, 'UPI100': true, 'RESET': true };
+    var DRAWER_PROMO_RULES = {};
 
     function fmtDrawerInr(cents) {
       var n = Number(cents) || 0;
@@ -212,7 +214,7 @@
         if (feedback) {
           feedback.style.display = 'block';
           feedback.style.color = '#B91C1C';
-          feedback.textContent = 'Code ' + code + ' has expired. Use {{ drawer_featured_code }} instead!';
+          feedback.textContent = 'Code ' + code + ' has expired.';
         }
         return;
       }

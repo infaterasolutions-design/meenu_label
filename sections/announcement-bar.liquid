@@ -2,24 +2,17 @@
   <!-- Desktop Layout: 3-column side-by-side -->
   <div class="ann-desktop-row">
     <div class="ann-left">
-      <span>&#9889; BLACK FRIDAY SALE LIVE &bull; MOHALI ATELIER</span>
+      <span>&#9889; READY STOCK &bull; DISPATCHES IN 24 HRS FROM MOHALI</span>
     </div>
     <div class="ann-center" id="annDesktopCenter" style="position:relative; height:26px; min-width:460px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
-      <!-- Desktop Item 1: Black Friday BF25 Hero Offer -->
-      <div class="ann-desk-item active" onclick="applyGlobalCoupon('BF25')" style="cursor:pointer;" title="Click to apply Black Friday 25% OFF">
-        <div class="upi-ann-badge">
-          <span style="font-size:12px; margin-right:3px;">✨</span>
-          <span>BLACK FRIDAY SALE &bull; FLAT 25% OFF</span>
-          <span class="upi-code-pill">CODE: BF25</span>
-        </div>
+      <div class="ann-desk-item active">
+        <span>&#9992;&#65039; FREE PAN-INDIA EXPRESS DELIVERY &bull; COD &amp; UPI</span>
       </div>
-      <!-- Desktop Item 2: Limited Time Black Friday Highlight -->
-      <div class="ann-desk-item" onclick="applyGlobalCoupon('BF25')" style="cursor:pointer;" title="Click to apply code BF25">
-        <div class="upi-ann-badge">
-          <span style="font-size:12px; margin-right:3px;">⏳</span>
-          <span>LIMITED TIME (NOV 27 &ndash; 30) &bull; USE</span>
-          <span class="upi-code-pill">BF25</span>
-        </div>
+      <div class="ann-desk-item" onclick="openSizeGuideModal()" style="cursor:pointer;">
+        <span>&#128207; TRUE TO SIZE &bull; 7-DAY EASY SIZE EXCHANGE</span>
+      </div>
+      <div class="ann-desk-item">
+        <span>HANDCRAFTED IN MOHALI ATELIER</span>
       </div>
     </div>
     <div class="ann-right">
@@ -30,35 +23,12 @@
 
   <!-- Mobile Auto-Slider Ticker: Cycles smoothly between key updates -->
   <div class="ann-mobile-ticker" id="annMobileTicker">
-    <!-- Item 1: Black Friday BF25 Discount -->
-    <div class="ticker-item active" onclick="applyGlobalCoupon('BF25')" style="cursor:pointer;" title="Click to apply Black Friday 25% OFF">
-      <div class="upi-ann-badge" style="margin: 0 auto;">
-        <span style="font-size:11px; margin-right:3px;">✨</span>
-        <span>BLACK FRIDAY: FLAT 25% OFF &bull; CODE:</span>
-        <span class="upi-code-pill">BF25</span>
-      </div>
-    </div>
-
-    <!-- Item 2: Limited Time Nov 27-30 -->
-    <div class="ticker-item" onclick="applyGlobalCoupon('BF25')" style="cursor:pointer;" title="Click to apply code BF25">
-      <div class="upi-ann-badge" style="margin: 0 auto;">
-        <span style="font-size:11px; margin-right:3px;">⏳</span>
-        <span>LIMITED TIME (NOV 27&ndash;30) &bull; CODE:</span>
-        <span class="upi-code-pill">BF25</span>
-      </div>
-    </div>
-
-    <!-- Item 3: Mohali Atelier Dispatch -->
-    <div class="ticker-item">
+    <div class="ticker-item active">
       <span>&#9889; READY STOCK &bull; DISPATCHES IN 24 HRS FROM MOHALI</span>
     </div>
-
-    <!-- Item 4: Free Pan-India Shipping -->
     <div class="ticker-item">
       <span>&#9992;&#65039; FREE PAN-INDIA EXPRESS DELIVERY &bull; COD &amp; UPI</span>
     </div>
-
-    <!-- Item 5: Size & 7-Day Exchange -->
     <div class="ticker-item" onclick="openSizeGuideModal()" style="cursor: pointer;">
       <span>&#128207; TRUE TO SIZE &bull; 7-DAY EASY SIZE EXCHANGE</span>
     </div>
@@ -158,22 +128,6 @@
 </style>
 
 <script>
-  window.applyGlobalCoupon = window.applyGlobalCoupon || function(code) {
-    if (!code) return;
-    code = code.trim().toUpperCase();
-    try {
-      sessionStorage.setItem('meenu_applied_coupon', code);
-      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(code).catch(function() {});
-      }
-    } catch(e) {}
-    if (typeof showMeenuToast === 'function') {
-      showMeenuToast('✓ Code "' + code + '" applied! Live savings active in bag.');
-    } else {
-      alert('✓ Code "' + code + '" applied! Live savings active in bag.');
-    }
-  };
-
   document.addEventListener('DOMContentLoaded', function() {
     // Desktop center ticker rotation
     var deskItems = document.querySelectorAll('#annDesktopCenter .ann-desk-item');
