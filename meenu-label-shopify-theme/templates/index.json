@@ -41,9 +41,9 @@
   "order": [
     "hero",
     "collection",
+    "bespoke_atelier",
     "campaign_edit",
     "craftsmanship",
-    "bespoke_atelier",
     "values",
     "founder"
   ]
