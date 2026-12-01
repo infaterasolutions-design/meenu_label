@@ -470,17 +470,12 @@
       ],
       items: [
         {% for item in cart.items %}
-          {% assign js_unit_mrp = item.variant.compare_at_price | default: 0 | plus: 0 %}
-          {% if js_unit_mrp <= item.original_price %}
-            {% assign js_unit_mrp = item.original_price %}
-          {% endif %}
           {
             key: {{ item.key | json }},
             variant_id: {{ item.variant_id | json }},
             quantity: {{ item.quantity | default: 1 }},
             original_line_price: {{ item.original_line_price | default: 0 }},
             final_line_price: {{ item.final_line_price | default: 0 }},
-            unit_mrp: {{ js_unit_mrp }},
             line_level_discount_allocations: [
               {% for alloc in item.line_level_discount_allocations %}
                 {
@@ -497,22 +492,6 @@
         {% endfor %}
       ]
     };
-    if (Array.isArray(latestCartData.items)) {
-      latestCartData.items.forEach(function(it) {
-        if (it && it.variant_id && it.unit_mrp) {
-          variantMrpMap[String(it.variant_id)] = Number(it.unit_mrp) || 0;
-        }
-      });
-    }
-    try {
-      document.querySelectorAll('.cart-page-item[data-variant-id][data-unit-mrp]').forEach(function(el) {
-        var vid = el.getAttribute('data-variant-id');
-        var umrp = Number(el.getAttribute('data-unit-mrp')) || 0;
-        if (vid && umrp > 0 && !variantMrpMap[String(vid)]) {
-          variantMrpMap[String(vid)] = umrp;
-        }
-      });
-    } catch (e) {}
 
     var activeAppliedCode = {{ active_shopify_code | json }} || '';
     var pendingSyncPromise = null;
