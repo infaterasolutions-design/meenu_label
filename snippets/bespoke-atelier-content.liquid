@@ -261,62 +261,102 @@
     </script>
   </section>
 
-  <!-- BLOCK C: From the Wooden Adda: Craft Archives -->
-  <section class="bespoke-block" aria-labelledby="bespoke-archives-heading-{{ section.id }}">
+  <!-- BLOCK C: From the Wooden Adda: Interactive Embroidery Design Grid -->
+  {%- assign vault_col = collections['custom-designs'] -%}
+  <section class="bespoke-block" id="bespoke-design-vault" aria-labelledby="bespoke-archives-heading-{{ section.id }}">
     <div class="bespoke-section-head bespoke-section-head-center">
-      <span class="bespoke-kicker">HEIRLOOM SILHOUETTES &bull; MADE TO ORDER</span>
+      <span class="bespoke-kicker">FROM THE WOODEN ADDA &bull; CRAFT ARCHIVES</span>
       <h2 class="bespoke-h2" id="bespoke-archives-heading-{{ section.id }}">
-        FROM THE WOODEN ADDA: <span class="bespoke-h2-accent">Craft Archives</span>
+        Explore Our Embroidery Designs &mdash; <span class="bespoke-h2-accent">Stitched Into Your Lehenga or Suit</span>
       </h2>
-      <p class="bespoke-section-sub">Select an archive signature to commission in your custom measurements and shade.</p>
+      <p class="bespoke-section-sub" style="max-width:740px; margin:0 auto;">
+        Each design below shows our real hand-work on fabric alongside a stitched Lehenga or Suit preview so you can visualize the final look. We also custom-create outfits from your own reference design or photo.
+      </p>
     </div>
 
-    <div class="bespoke-archives-grid">
-      {%- assign archive_default_imgs = 'craft_chanderi.jpg,campaign_balcony.jpg,campaign_jaipur_chanderi.jpg,craft_organza.jpg' | split: ',' -%}
-      {%- assign archive_default_badges = 'ARCHIVE 01,ARCHIVE 02,ARCHIVE 03,ARCHIVE 04' | split: ',' -%}
-      {%- assign archive_default_titles = 'Ivory Resham & Cut-Dana Floral|Rose Adda Zardozi & Paisley Hem|Midnight Lattice Cut-Work Jaali|Heritage Jamawar Heirloom' | split: '|' -%}
-      {%- assign archive_default_prices = 'Commission from ₹8,999|From ₹10,999|From ₹12,999|From ₹18,999' | split: '|' -%}
-
-      {% for num in (1..4) %}
-        {%- assign fb_idx = forloop.index0 -%}
-        {%- assign img_key = 'archive_' | append: num | append: '_image' -%}
-        {%- assign badge_key = 'archive_' | append: num | append: '_badge' -%}
-        {%- assign title_key = 'archive_' | append: num | append: '_title' -%}
-        {%- assign price_key = 'archive_' | append: num | append: '_price' -%}
-        {%- assign lead_key = 'archive_' | append: num | append: '_lead' -%}
-
-        {%- assign card_img = archive_default_imgs[fb_idx] | asset_url -%}
-        {%- if section.settings[img_key] != blank -%}
-          {%- assign card_img = section.settings[img_key] | image_url: width: 720 -%}
+    <div class="bespoke-vault-controls">
+      <div class="bespoke-vault-tabs" id="bespokeVaultTabs-{{ section.id }}" role="tablist" aria-label="Filter Custom Embroidery Designs">
+        <button type="button" class="bespoke-vault-tab is-active" data-filter="all">All Designs</button>
+        <button type="button" class="bespoke-vault-tab" data-filter="lehenga">Lehenga Designs</button>
+        <button type="button" class="bespoke-vault-tab" data-filter="suit">Suit Designs</button>
+        <button type="button" class="bespoke-vault-tab" data-filter="blouse-dupatta">Blouses &amp; Dupattas</button>
+      </div>
+      <span class="bespoke-vault-count" id="bespokeVaultCount-{{ section.id }}">
+        {%- if vault_col != blank and vault_col.products_count > 0 -%}
+          {{ vault_col.products_count }} DESIGNS AVAILABLE
+        {%- else -%}
+          ATELIER ARCHIVE
         {%- endif -%}
-        {%- assign card_badge = section.settings[badge_key] | default: archive_default_badges[fb_idx] -%}
-        {%- assign card_title = section.settings[title_key] | default: archive_default_titles[fb_idx] -%}
-        {%- assign card_price = section.settings[price_key] | default: archive_default_prices[fb_idx] -%}
-        {%- assign card_lead = section.settings[lead_key] | default: '12–14 Days' -%}
-        {%- assign wa_archive_msg = 'Hello Meenu Label Mohali & Chandigarh Atelier! I would like to customize ' | append: card_badge | append: ': ' | append: card_title | append: ' (' | append: card_price | append: ').' -%}
+      </span>
+    </div>
 
-        <article class="bespoke-archive-card">
-          <div class="bespoke-archive-media">
-            <img src="{{ card_img }}" alt="{{ card_badge | escape }} — {{ card_title | escape }}" loading="lazy" width="600" height="750">
-            <span class="bespoke-archive-badge">{{ card_badge }}</span>
-          </div>
-          <div class="bespoke-archive-body">
-            <h3 class="bespoke-archive-title">{{ card_title }}</h3>
-            <div class="bespoke-archive-meta">
-              <span class="bespoke-archive-price">{{ card_price }}</span>
-              <span class="bespoke-archive-dot" aria-hidden="true">&bull;</span>
-              <span class="bespoke-archive-lead">{{ card_lead }}</span>
+    {%- if vault_col != blank and vault_col.products_count > 0 -%}
+      <div class="bespoke-design-grid" id="bespokeDesignGrid-{{ section.id }}">
+        {%- for product in vault_col.products limit: 24 -%}
+          {%- assign design_tags_str = product.tags | join: ',' | downcase -%}
+          {%- assign primary_img = product.featured_image | default: product.images.first -%}
+          <a href="{{ product.url }}"
+             class="bespoke-design-card"
+             data-design-tags="{{ design_tags_str | escape }}"
+             data-design-type="{{ product.type | downcase | escape }}">
+            <div class="bespoke-design-thumb">
+              <span class="bespoke-design-pill">1. REAL WORK + STYLE PREVIEW</span>
+              {%- if primary_img -%}
+                <img src="{{ primary_img | image_url: width: 500, format: 'webp' }}"
+                     alt="{{ product.title | escape }} - Real Hand Embroidery"
+                     class="bespoke-design-img-primary"
+                     loading="lazy"
+                     decoding="async"
+                     width="500"
+                     height="625">
+                {%- if product.images.size > 1 -%}
+                  <img src="{{ product.images[1] | image_url: width: 500, format: 'webp' }}"
+                       alt="{{ product.title | escape }} - Stitched Visualization"
+                       class="bespoke-design-img-secondary"
+                       loading="lazy"
+                       decoding="async"
+                       width="500"
+                       height="625">
+                {%- endif -%}
+              {%- else -%}
+                <div class="bespoke-design-placeholder">{{ product.title }}</div>
+              {%- endif -%}
             </div>
-            <a
-              href="https://wa.me/{{ wa_digits }}?text={{ wa_archive_msg | url_encode }}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="bespoke-archive-cta">
-              CUSTOMIZE THIS CRAFT &rarr;
-            </a>
-          </div>
-        </article>
-      {% endfor %}
+            <div class="bespoke-design-body">
+              <h3 class="bespoke-design-title">{{ product.title }}</h3>
+              <div class="bespoke-design-price">
+                {%- if product.price > 0 -%}
+                  Starting from {{ product.price | money_without_trailing_zeros }}
+                {%- else -%}
+                  Custom Quote on Order
+                {%- endif -%}
+              </div>
+              <span class="bespoke-design-cta">Customize Into Outfit &rarr;</span>
+            </div>
+          </a>
+        {%- endfor -%}
+      </div>
+
+      <div id="bespokeFilterEmpty-{{ section.id }}" class="bespoke-vault-empty is-hidden">
+        <p>No designs in this specific category yet — commission a custom piece from your own reference photo below.</p>
+      </div>
+    {%- else -%}
+      <div class="bespoke-vault-empty" id="bespokeCollectionEmpty-{{ section.id }}">
+        <p>New custom designs are being uploaded — or send your own reference design below.</p>
+      </div>
+    {%- endif -%}
+
+    <div class="bespoke-vault-callout">
+      <div class="bespoke-vault-callout-text">
+        <span class="bespoke-vault-callout-eyebrow">BESPOKE COMMISSION &bull; MOHALI ATELIER</span>
+        <h3>Want Us to Craft Your Own Design, Lehenga, or Suit From Your Reference Photo?</h3>
+      </div>
+      <a href="https://wa.me/{{ wa_digits }}?text={{ 'Hi Meenu Label Atelier! I have my own reference design or photo and would like you to custom-craft a Lehenga or Suit for me.' | url_encode }}"
+         target="_blank"
+         rel="noopener noreferrer"
+         class="bespoke-vault-callout-btn">
+        SEND YOUR DESIGN ON WHATSAPP &rarr;
+      </a>
     </div>
   </section>
 
@@ -960,94 +1000,261 @@
     line-height: 1.35;
   }
 
-  /* Block C: Craft Archives 4-Column Grid */
-  .bespoke-archives-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 22px;
+  /* Block C: Bespoke Embroidery Design Vault */
+  .bespoke-vault-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E8E2D8;
   }
-  .bespoke-archive-card {
-    background: #FFFFFF;
+  .bespoke-vault-tabs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bespoke-vault-tab {
+    appearance: none;
+    background: #FAF8F5;
     border: 1px solid #E8E2D8;
-    border-radius: 12px;
-    overflow: hidden;
+    border-radius: 999px;
+    padding: 7px 15px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    color: #141210;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .bespoke-vault-tab:hover {
+    background: #F3EFE8;
+    border-color: #9E7D47;
+  }
+  .bespoke-vault-tab.is-active {
+    background: #141210;
+    border-color: #141210;
+    color: #FAF8F5;
+  }
+  .bespoke-vault-count {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7A7267;
+  }
+  .bespoke-design-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 24px;
+  }
+  .bespoke-design-card {
     display: flex;
     flex-direction: column;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    background: #FFFFFF;
+    border: 1px solid #E8E2D8;
+    border-radius: 6px;
+    overflow: hidden;
+    text-decoration: none !important;
+    color: #141210 !important;
+    transition: border-color 0.2s ease, transform 0.2s ease;
   }
-  .bespoke-archive-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(20, 18, 16, 0.06);
+  .bespoke-design-card:hover {
+    border-color: #9E7D47;
+    transform: translateY(-2px);
   }
-  .bespoke-archive-media {
+  .bespoke-design-card.is-hidden,
+  .bespoke-vault-empty.is-hidden {
+    display: none !important;
+  }
+  .bespoke-design-thumb {
     position: relative;
     aspect-ratio: 4 / 5;
     background: #F3EFE8;
     overflow: hidden;
   }
-  .bespoke-archive-media img {
+  .bespoke-design-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     display: block;
+    transition: opacity 0.3s ease, transform 0.35s ease;
   }
-  .bespoke-archive-badge {
+  .bespoke-design-img-secondary {
     position: absolute;
-    top: 12px;
-    left: 12px;
-    background: rgba(20, 18, 16, 0.86);
-    color: #E8D3B9;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.14em;
-    padding: 5px 10px;
-    border-radius: 20px;
+    inset: 0;
+    opacity: 0;
   }
-  .bespoke-archive-body {
-    padding: 18px;
+  .bespoke-design-card:hover .bespoke-design-img-secondary {
+    opacity: 1;
+  }
+  .bespoke-design-card:hover .bespoke-design-img-primary {
+    transform: scale(1.03);
+  }
+  .bespoke-design-pill {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    background: rgba(250, 248, 245, 0.94);
+    border: 1px solid #E8E2D8;
+    color: #141210;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 4px 8px;
+    border-radius: 3px;
+    text-transform: uppercase;
+    max-width: calc(100% - 20px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bespoke-design-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 18px;
+    color: #7A7267;
+  }
+  .bespoke-design-body {
+    padding: 14px 14px 16px;
     display: flex;
     flex-direction: column;
+    gap: 6px;
     flex: 1;
   }
-  .bespoke-archive-title {
+  .bespoke-design-title {
     font-family: 'Cormorant Garamond', Georgia, serif;
-    font-size: 20px;
-    font-weight: 700;
-    color: #141210;
-    margin: 0 0 8px;
+    font-size: 18px;
+    font-weight: 600;
     line-height: 1.25;
-  }
-  .bespoke-archive-meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    color: #7A7267;
-    margin-bottom: 16px;
-  }
-  .bespoke-archive-price {
-    font-weight: 700;
     color: #141210;
+    margin: 0;
   }
-  .bespoke-archive-cta {
+  .bespoke-design-price {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #5C554E;
+  }
+  .bespoke-design-cta {
     margin-top: auto;
-    display: block;
-    width: 100%;
-    padding: 12px 14px;
+    padding-top: 6px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #9E7D47;
+  }
+  .bespoke-vault-empty {
+    background: #F3EFE8;
+    border: 1px solid #E8E2D8;
+    border-radius: 6px;
+    padding: 36px 20px;
+    text-align: center;
+    color: #5C554E;
+    font-size: 14px;
+  }
+  .bespoke-vault-empty p {
+    margin: 0;
+  }
+  .bespoke-vault-callout {
+    margin-top: 32px;
     background: #141210;
     color: #FAF8F5;
+    border: 1px solid #9E7D47;
     border-radius: 6px;
+    padding: 24px 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .bespoke-vault-callout-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #9E7D47;
+    margin-bottom: 6px;
+  }
+  .bespoke-vault-callout-text h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 24px;
+    font-weight: 600;
+    color: #FAF8F5;
+    margin: 0;
+    line-height: 1.25;
+  }
+  .bespoke-vault-callout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #FAF8F5;
+    color: #141210 !important;
+    text-decoration: none !important;
+    padding: 13px 22px;
+    border-radius: 4px;
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.11em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    text-align: center;
-    text-decoration: none;
+    white-space: nowrap;
     transition: background 0.2s ease;
   }
-  .bespoke-archive-cta:hover {
-    background: #2E2925;
+  .bespoke-vault-callout-btn:hover {
+    background: #F3EFE8;
+  }
+  @media (max-width: 1024px) {
+    .bespoke-design-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+  }
+  @media (max-width: 768px) {
+    .bespoke-vault-controls {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .bespoke-design-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .bespoke-design-pill {
+      font-size: 7.5px;
+      padding: 3px 6px;
+      top: 6px;
+      left: 6px;
+      max-width: calc(100% - 12px);
+    }
+    .bespoke-design-body {
+      padding: 10px 10px 12px;
+    }
+    .bespoke-design-title {
+      font-size: 15px;
+    }
+    .bespoke-design-price {
+      font-size: 11.5px;
+    }
+    .bespoke-vault-callout {
+      padding: 20px 16px;
+    }
+    .bespoke-vault-callout-text h3 {
+      font-size: 20px;
+    }
+    .bespoke-vault-callout-btn {
+      width: 100%;
+    }
   }
 
   /* Block D: Pure Silk & Custom Shade Selector */
@@ -1898,6 +2105,49 @@
           b.setAttribute('aria-checked', isSel ? 'true' : 'false');
         });
         updateShadeBanner();
+      });
+    });
+
+    /* 2B. Block C: Interactive Embroidery Design Vault Filter */
+    var vaultTabs = root.querySelectorAll('#bespokeVaultTabs-{{ section.id }} .bespoke-vault-tab');
+    var vaultCards = root.querySelectorAll('#bespokeDesignGrid-{{ section.id }} .bespoke-design-card');
+    var vaultCount = document.getElementById('bespokeVaultCount-{{ section.id }}');
+    var vaultFilterEmpty = document.getElementById('bespokeFilterEmpty-{{ section.id }}');
+
+    vaultTabs.forEach(function (tabBtn) {
+      tabBtn.addEventListener('click', function () {
+        var filterKey = tabBtn.getAttribute('data-filter') || 'all';
+        vaultTabs.forEach(function (t) {
+          t.classList.toggle('is-active', t === tabBtn);
+        });
+
+        var shown = 0;
+        vaultCards.forEach(function (card) {
+          var tags = (card.getAttribute('data-design-tags') || '').toLowerCase();
+          var type = (card.getAttribute('data-design-type') || '').toLowerCase();
+          var haystack = tags + ',' + type;
+          var matches = false;
+
+          if (filterKey === 'all') {
+            matches = true;
+          } else if (filterKey === 'lehenga') {
+            matches = haystack.indexOf('lehenga') !== -1;
+          } else if (filterKey === 'suit') {
+            matches = haystack.indexOf('suit') !== -1 || haystack.indexOf('anarkali') !== -1;
+          } else if (filterKey === 'blouse-dupatta') {
+            matches = haystack.indexOf('blouse') !== -1 || haystack.indexOf('dupatta') !== -1;
+          }
+
+          card.classList.toggle('is-hidden', !matches);
+          if (matches) shown++;
+        });
+
+        if (vaultCount && vaultCards.length > 0) {
+          vaultCount.textContent = shown + (shown === 1 ? ' DESIGN AVAILABLE' : ' DESIGNS AVAILABLE');
+        }
+        if (vaultFilterEmpty) {
+          vaultFilterEmpty.classList.toggle('is-hidden', !(vaultCards.length > 0 && shown === 0));
+        }
       });
     });
 
