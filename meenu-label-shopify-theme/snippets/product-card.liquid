@@ -57,13 +57,6 @@
     <div class="card-price-row">
       <div class="card-price-left">
         <span class="price-main">{{ product.price | money }}</span>
-        {% if product.compare_at_price > product.price %}
-          <div class="card-price-compare-wrap">
-            <span class="price-mrp">{{ product.compare_at_price | money }}</span>
-            {% assign savings = product.compare_at_price | minus: product.price | times: 100.0 | divided_by: product.compare_at_price | round %}
-            <span class="price-discount">{{ savings }}% OFF</span>
-          </div>
-        {% endif %}
       </div>
       {% if is_coming_soon %}
         <button type="button" class="snitch-notify-trigger coming-soon-card-btn" 
@@ -86,7 +79,6 @@
                 data-product-id="{{ product.id }}"
                 data-product-title="{{ product.title | escape }}"
                 data-product-price="{{ product.price | money | escape }}"
-                data-product-mrp="{% if product.compare_at_price > product.price %}{{ product.compare_at_price | money | escape }}{% endif %}"
                 data-product-image="{{ product.featured_image | default: product.images.first | image_url: width: 400 }}"
                 data-product-url="{{ product.url }}"
                 data-product-tag="{% if product.tags contains 'festive' %}FLAGSHIP HERO{% else %}DROP 01 PIECE{% endif %}"

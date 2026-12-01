@@ -6,48 +6,32 @@
 {% assign featured_code = settings.featured_coupon_code | strip | upcase %}
 {% assign featured_pct = settings.featured_coupon_percent | default: 0 | plus: 0 %}
 {% assign featured_label = settings.featured_coupon_label | strip %}
-
-{% assign total_mrp = 0 %}
-{% for item in cart.items %}
-  {% assign item_mrp = item.variant.compare_at_price | default: 0 | plus: 0 %}
-  {% if item_mrp <= item.original_price %}
-    {% assign item_mrp = item.original_price %}
-  {% endif %}
-  {% assign line_mrp = item_mrp | times: item.quantity %}
-  {% assign total_mrp = total_mrp | plus: line_mrp %}
-{% endfor %}
+{% assign expired_code_list = 'BF25,FIRST500,USEUPI100,UPI100,RESET' | split: ',' %}
 
 {% assign original_subtotal = cart.original_total_price %}
-{% assign mrp_discount = total_mrp | minus: original_subtotal %}
-{% if mrp_discount < 0 %}
-  {% assign mrp_discount = 0 %}
-{% endif %}
 {% assign native_discount = cart.total_discount %}
 {% assign final_total = cart.total_price %}
-{% assign total_savings = total_mrp | minus: final_total %}
-{% if total_savings < 0 %}
-  {% assign total_savings = 0 %}
-{% endif %}
-{% if total_mrp > 0 and total_savings > 0 %}
-  {% assign total_savings_pct = total_savings | times: 100.0 | divided_by: total_mrp | round %}
-{% else %}
-  {% assign total_savings_pct = 0 %}
-{% endif %}
 
 {% assign active_shopify_code = '' %}
 {% assign active_shopify_pct = 0 %}
 {% for disc in cart.discount_applications %}
-  {% if active_shopify_code == blank and disc.title != blank %}
-    {% assign active_shopify_code = disc.title | strip | upcase %}
-    {% if disc.value_type == 'percentage' %}
-      {% assign active_shopify_pct = disc.value | round %}
-    {% endif %}
+  {% assign cand_title = disc.title | strip | upcase %}
+  {% if active_shopify_code == blank and cand_title != blank %}
+    {% unless expired_code_list contains cand_title %}
+      {% assign active_shopify_code = cand_title %}
+      {% if disc.value_type == 'percentage' %}
+        {% assign active_shopify_pct = disc.value | round %}
+      {% endif %}
+    {% endunless %}
   {% endif %}
 {% endfor %}
 {% if active_shopify_code == blank and cart.discount_codes.size > 0 %}
   {% for dc in cart.discount_codes %}
-    {% if dc.applicable and active_shopify_code == blank %}
-      {% assign active_shopify_code = dc.code | strip | upcase %}
+    {% assign cand_dc = dc.code | strip | upcase %}
+    {% if dc.applicable and active_shopify_code == blank and cand_dc != blank %}
+      {% unless expired_code_list contains cand_dc %}
+        {% assign active_shopify_code = cand_dc %}
+      {% endunless %}
     {% endif %}
   {% endfor %}
 {% endif %}
@@ -141,11 +125,7 @@
           <!-- Cart Items Container -->
           <div id="cartPageItemsList" class="cart-page-items">
             {% for item in cart.items %}
-              {% assign row_unit_mrp = item.variant.compare_at_price | default: 0 | plus: 0 %}
-              {% if row_unit_mrp <= item.original_price %}
-                {% assign row_unit_mrp = item.original_price %}
-              {% endif %}
-              <div class="cart-page-item" data-line-key="{{ item.key }}" data-variant-id="{{ item.variant_id }}" data-line-index="{{ forloop.index0 }}" data-unit-original="{{ item.original_price }}" data-unit-mrp="{{ row_unit_mrp }}">
+              <div class="cart-page-item" data-line-key="{{ item.key }}" data-variant-id="{{ item.variant_id }}" data-line-index="{{ forloop.index0 }}" data-unit-original="{{ item.original_price }}">
                 <a href="{{ item.url }}">
                   <img src="{{ item.image | image_url: width: 300 }}" alt="{{ item.title | escape }}" class="cart-page-item-img">
                 </a>
@@ -242,9 +222,6 @@
                             {% assign cur_list_cents = cur_product.price %}
                             <div class="crosssell-price-row">
                               <span class="crosssell-price">{{ cur_list_cents | money_without_trailing_zeros }}</span>
-                              {% if cur_product.compare_at_price > cur_list_cents %}
-                                <span class="crosssell-mrp">{{ cur_product.compare_at_price | money_without_trailing_zeros }}</span>
-                              {% endif %}
                             </div>
                             <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                           </div>
@@ -271,7 +248,6 @@
                       <div>
                         <div class="crosssell-price-row">
                           <span class="crosssell-price">&#8377;2,999</span>
-                          <span class="crosssell-mrp">&#8377;4,799</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
@@ -293,7 +269,6 @@
                       <div>
                         <div class="crosssell-price-row">
                           <span class="crosssell-price">&#8377;2,399</span>
-                          <span class="crosssell-mrp">&#8377;3,799</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
@@ -315,7 +290,6 @@
                       <div>
                         <div class="crosssell-price-row">
                           <span class="crosssell-price">&#8377;3,199</span>
-                          <span class="crosssell-mrp">&#8377;4,999</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
@@ -337,7 +311,6 @@
                       <div>
                         <div class="crosssell-price-row">
                           <span class="crosssell-price">&#8377;2,499</span>
-                          <span class="crosssell-mrp">&#8377;3,999</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
@@ -358,16 +331,6 @@
 
             <!-- Breakdown Lines -->
             <div class="summary-breakdown">
-              <div class="summary-line" id="pageMrpRow" {% unless mrp_discount > 0 %}style="display:none;"{% endunless %}>
-                <span>Total MRP</span>
-                <span id="pageTotalMrp">{{ total_mrp | money }}</span>
-              </div>
-
-              <div class="summary-line highlight-green" id="pageMrpDiscountRow" {% unless mrp_discount > 0 %}style="display:none;"{% endunless %}>
-                <span style="font-weight:700; color:#15803D;">Offer Discount on MRP</span>
-                <span id="pageMrpDiscountAmount" style="font-weight:700; color:#15803D;">- &#8377;{{ mrp_discount | money_without_currency }}</span>
-              </div>
-
               <div class="summary-line">
                 <span>Bag Subtotal</span>
                 <span id="pageSubtotal">{{ original_subtotal | money }}</span>
@@ -376,9 +339,9 @@
               <div class="summary-line highlight-green" id="pageDiscountRow" {% unless native_discount > 0 %}style="display:none;"{% endunless %}>
                 <span id="pageDiscountLabel" style="display:inline-flex; align-items:center; gap:5px; font-weight:700; color:#15803D;">
                   {% if active_shopify_code != blank %}
-                    Coupon Discount ({{ active_shopify_code }}{% if active_shopify_pct > 0 %} &bull; {{ active_shopify_pct }}% OFF{% endif %})
+                    Discount ({{ active_shopify_code }}{% if active_shopify_pct > 0 %} &bull; {{ active_shopify_pct }}% OFF{% endif %})
                   {% else %}
-                    Coupon Discount
+                    Discount
                   {% endif %}
                 </span>
                 <span id="pageDiscountAmount" style="font-weight:700; color:#15803D;">- &#8377;{{ native_discount | money_without_currency }}</span>
@@ -398,25 +361,15 @@
 
               <div class="summary-line total-line">
                 <span>Total Payable</span>
-                <span style="display:inline-flex; align-items:baseline; gap:8px; flex-wrap:wrap; justify-content:flex-end;">
-                  <span id="pageOriginalTotalStrike" style="font-size:13px; font-weight:500; color:#8A8178; text-decoration:line-through; {% unless total_mrp > final_total %}display:none;{% endunless %}">{{ total_mrp | money }}</span>
-                  <span id="pageTotal">{{ final_total | money }}</span>
-                </span>
+                <span id="pageTotal">{{ final_total | money }}</span>
               </div>
 
-              {% if settings.enable_upi_discount_banner %}
-                <!-- Optional Instant UPI Discount Reminder (controlled via Theme Settings) -->
-                <div id="cartUpiOfferBanner" style="font-size: 11.5px; color: #166534; background: #EBF7EE; border: 1px solid #BBF7D0; padding: 9px 12px; border-radius: 6px; margin: 12px 0 6px; text-align: center; font-weight: 600; line-height: 1.4;">
-                  &#9889; Pay via <strong>UPI</strong> at checkout to get <strong>Flat {{ settings.upi_discount_amount | default: '&#8377;100' }} Instant Discount</strong>
-                </div>
-              {% endif %}
+              <div id="cartUpiSubtleNote" style="font-size: 11.5px; color: #5C554E; margin: 12px 0 2px; font-weight: 500; line-height: 1.4;">
+                Auto-applied &#8377;100 discount on UPI payments at Checkout
+              </div>
 
               <div class="summary-methods-badge">
-                {% if settings.enable_upi_discount_banner %}
-                  <span class="method-tag">UPI / QR ({{ settings.upi_discount_amount | default: '&#8377;100' }} OFF)</span>
-                {% else %}
-                  <span class="method-tag">UPI / GPay / PhonePe</span>
-                {% endif %}
+                <span class="method-tag">UPI / GPay / PhonePe</span>
                 <span class="method-tag">Credit / Debit Cards</span>
                 <span class="method-tag">Netbanking</span>
                 <span class="method-tag">Cash on Delivery</span>
@@ -434,20 +387,16 @@
                   <span>HAVE A COUPON CODE?</span>
                 </div>
                 <div style="display:flex; align-items:center; gap:6px;">
-                  <button type="button" id="pageCouponRemoveBtn" onclick="removePageCoupon()" style="border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:4px; cursor:pointer; {% unless active_shopify_code != blank %}display:none;{% endunless %}" title="Remove applied coupon">&times; Remove</button>
+                  <button type="button" id="pageCouponRemoveBtn" onclick="removePageCoupon()" style="border:1px solid #FECACA; background:#FEF2F2; color:#B91C1C; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:4px; cursor:pointer; {% unless active_shopify_code != blank and native_discount > 0 %}display:none;{% endunless %}" title="Remove applied coupon">&times; Remove</button>
                 </div>
               </div>
               <div style="display: flex; gap: 8px; width: 100%;">
-                <input type="text" id="pageCouponCode" placeholder="Enter coupon code" value="{{ active_shopify_code | escape }}" style="flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; outline: none; background: #FFF; color: #1E1C19; box-sizing: border-box;">
-                <button type="button" id="pageCouponBtn" onclick="applyPageCoupon()" style="padding: 10px 18px; background: {% if active_shopify_code != blank %}#15803D{% else %}#1E1C19{% endif %}; color: #FFF; border: none; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; text-transform: uppercase; flex-shrink: 0; transition: background 0.2s;">{% if active_shopify_code != blank %}&#10003; APPLIED{% else %}APPLY{% endif %}</button>
+                <input type="text" id="pageCouponCode" placeholder="Enter coupon code" value="{% if active_shopify_code != blank and native_discount > 0 %}{{ active_shopify_code | escape }}{% endif %}" style="flex: 1; min-width: 0; padding: 10px 14px; border: 1px solid var(--border-color); border-radius: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em; outline: none; background: #FFF; color: #1E1C19; box-sizing: border-box;">
+                <button type="button" id="pageCouponBtn" onclick="applyPageCoupon()" style="padding: 10px 18px; background: {% if active_shopify_code != blank and native_discount > 0 %}#15803D{% else %}#1E1C19{% endif %}; color: #FFF; border: none; border-radius: 4px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; cursor: pointer; text-transform: uppercase; flex-shrink: 0; transition: background 0.2s;">{% if active_shopify_code != blank and native_discount > 0 %}&#10003; APPLIED{% else %}APPLY{% endif %}</button>
               </div>
-              <div id="pageCouponFeedback" style="font-size: 12px; font-weight: 600; margin-top: 8px; padding: 8px 10px; border-radius: 5px; background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; line-height: 1.45; {% unless total_savings > 0 or active_shopify_code != blank %}display: none;{% endunless %}">
+              <div id="pageCouponFeedback" style="font-size: 12px; font-weight: 600; margin-top: 8px; padding: 8px 10px; border-radius: 5px; background: #F0FDF4; border: 1px solid #BBF7D0; color: #15803D; line-height: 1.45; {% unless active_shopify_code != blank and native_discount > 0 %}display: none;{% endunless %}">
                 {% if active_shopify_code != blank and native_discount > 0 %}
-                  &#10003; You save <strong>&#8377;{{ total_savings | money_without_currency }}</strong> total on MRP ({{ total_savings_pct }}% OFF &mdash; includes <strong>{{ active_shopify_code }}</strong>)!
-                {% elsif mrp_discount > 0 %}
-                  &#10003; You save <strong>&#8377;{{ mrp_discount | money_without_currency }}</strong> off MRP on this order!
-                {% elsif active_shopify_code != blank %}
-                  &#10003; Coupon <strong>{{ active_shopify_code }}</strong> applied to your bag.
+                  &#10003; Coupon <strong>{{ active_shopify_code }}</strong> applied &mdash; You save <strong>&#8377;{{ native_discount | money_without_currency }}</strong>!
                 {% endif %}
               </div>
             </div>
@@ -499,7 +448,6 @@
       };
     }
 
-    var variantMrpMap = {};
     var latestCartData = {
       item_count: {{ cart.item_count | default: 0 }},
       original_total_price: {{ cart.original_total_price | default: 0 }},
@@ -652,50 +600,13 @@
       return null;
     }
 
-    function getItemUnitMrp(item, idx) {
-      if (!item) return 0;
-      var qty = Number(item.quantity) || 1;
-      var origLine = Number(item.original_line_price) || 0;
-      var unitOrig = qty > 0 ? Math.round(origLine / qty) : origLine;
-      var mrp = 0;
-
-      if (item.unit_mrp) {
-        mrp = Number(item.unit_mrp) || 0;
-      } else if (item.variant_id && variantMrpMap[String(item.variant_id)]) {
-        mrp = Number(variantMrpMap[String(item.variant_id)]) || 0;
-      } else {
-        try {
-          var rowEl = (item.key ? document.querySelector('.cart-page-item[data-line-key="' + item.key + '"]') : null)
-            || (item.variant_id ? document.querySelector('.cart-page-item[data-variant-id="' + item.variant_id + '"]') : null)
-            || (typeof idx === 'number' ? document.querySelectorAll('.cart-page-item')[idx] : null);
-          if (rowEl) {
-            mrp = Number(rowEl.getAttribute('data-unit-mrp')) || 0;
-          }
-        } catch (e) {}
-      }
-
-      if (mrp <= unitOrig) mrp = unitOrig;
-      if (item.variant_id && mrp > 0) {
-        variantMrpMap[String(item.variant_id)] = mrp;
-      }
-      return mrp;
-    }
-
     function computeEffectivePricing(cart, code, forceCleared) {
       var origSubtotal = Number(cart.original_total_price) || 0;
-      var totalMrpCents = 0;
-      if (Array.isArray(cart.items)) {
-        cart.items.forEach(function(it, idx) {
-          var qty = Number(it.quantity) || 1;
-          var lineOrig = Number(it.original_line_price) || 0;
-          if (!Number(cart.original_total_price)) {
-            origSubtotal += lineOrig;
-          }
-          totalMrpCents += getItemUnitMrp(it, idx) * qty;
+      if (!origSubtotal && Array.isArray(cart.items)) {
+        cart.items.forEach(function(it) {
+          origSubtotal += Number(it.original_line_price) || 0;
         });
       }
-      if (totalMrpCents < origSubtotal) totalMrpCents = origSubtotal;
-      var mrpDiscountCents = Math.max(0, totalMrpCents - origSubtotal);
 
       var nativeInfo = collectNativeDiscounts(cart);
       var normCode = (code || '').trim().toUpperCase();
@@ -788,19 +699,10 @@
       if (has5 && has18) gstLabel = 'Estimated GST (5% / 18% included)';
       else if (has18) gstLabel = 'Estimated GST (18% included)';
 
-      var totalSavingsCents = Math.max(0, totalMrpCents - payableCents);
-      var totalSavingsPct = (totalMrpCents > 0 && totalSavingsCents > 0)
-        ? Math.round((totalSavingsCents * 100) / totalMrpCents)
-        : 0;
-
       return {
-        totalMrpCents: totalMrpCents,
-        mrpDiscountCents: mrpDiscountCents,
         origSubtotal: origSubtotal,
         discountCents: discountCents,
         payableCents: payableCents,
-        totalSavingsCents: totalSavingsCents,
-        totalSavingsPct: totalSavingsPct,
         gstCents: Math.round(gstCents),
         gstLabel: gstLabel,
         code: normCode,
@@ -894,29 +796,19 @@
       }
 
       // Order Summary Totals
-      var mrpRow = document.getElementById('pageMrpRow');
-      var mrpEl = document.getElementById('pageTotalMrp');
-      var mrpDiscRow = document.getElementById('pageMrpDiscountRow');
-      var mrpDiscAmt = document.getElementById('pageMrpDiscountAmount');
       var subEl = document.getElementById('pageSubtotal');
       var discRow = document.getElementById('pageDiscountRow');
       var discLabel = document.getElementById('pageDiscountLabel');
       var discAmt = document.getElementById('pageDiscountAmount');
       var gstLabelEl = document.getElementById('pageGstLabel');
       var gstAmtEl = document.getElementById('pageGstAmount');
-      var strikeEl = document.getElementById('pageOriginalTotalStrike');
       var totalEl = document.getElementById('pageTotal');
-
-      if (mrpEl) mrpEl.textContent = formatRs(pricing.totalMrpCents);
-      if (mrpRow) mrpRow.style.display = pricing.mrpDiscountCents > 0 ? 'flex' : 'none';
-      if (mrpDiscAmt) mrpDiscAmt.textContent = '- ' + formatInr(pricing.mrpDiscountCents);
-      if (mrpDiscRow) mrpDiscRow.style.display = pricing.mrpDiscountCents > 0 ? 'flex' : 'none';
 
       if (subEl) subEl.textContent = formatRs(pricing.origSubtotal);
 
       if (discRow && discLabel && discAmt) {
         if (pricing.discountCents > 0) {
-          var labelStr = 'Coupon Discount';
+          var labelStr = 'Discount';
           if (pricing.code) {
             labelStr += ' (' + pricing.code + (pricing.ruleLabel ? ' &bull; ' + pricing.ruleLabel : '') + ')';
           }
@@ -931,10 +823,6 @@
       if (gstLabelEl) gstLabelEl.textContent = pricing.gstLabel;
       if (gstAmtEl) gstAmtEl.textContent = formatInr(pricing.gstCents);
 
-      if (strikeEl) {
-        strikeEl.textContent = formatRs(pricing.totalMrpCents);
-        strikeEl.style.display = pricing.totalMrpCents > pricing.payableCents ? 'inline' : 'none';
-      }
       if (totalEl) {
         totalEl.textContent = formatRs(pricing.payableCents);
       }
@@ -961,7 +849,7 @@
         return pricing;
       }
 
-      if (pricing.code && !pricing.rejectedByShopify) {
+      if (pricing.code && !pricing.rejectedByShopify && pricing.discountCents > 0) {
         if (inp && document.activeElement !== inp) inp.value = pricing.code;
         if (btn) {
           btn.innerHTML = '&#10003; APPLIED';
@@ -975,21 +863,10 @@
           formDiscount.value = pricing.code;
           formDiscount.disabled = false;
         }
-        if (pricing.discountCents > 0) {
-          var combinedMsg = '&#10003; You save <strong>' + formatInr(pricing.totalSavingsCents) + '</strong> total on MRP (' +
-            pricing.totalSavingsPct + '% OFF &mdash; includes <strong>' + pricing.code + '</strong>)!';
-          setCouponFeedback('success', combinedMsg);
-        } else if (pricing.mrpDiscountCents > 0) {
-          setCouponFeedback(
-            'success',
-            '&#10003; You save <strong>' + formatInr(pricing.mrpDiscountCents) + '</strong> off MRP on this order!'
-          );
-        } else {
-          setCouponFeedback(
-            'success',
-            '&#10003; Coupon <strong>' + pricing.code + '</strong> applied to your bag.'
-          );
-        }
+        setCouponFeedback(
+          'success',
+          '&#10003; Coupon <strong>' + pricing.code + '</strong> applied &mdash; You save <strong>' + formatInr(pricing.discountCents) + '</strong>!'
+        );
       } else {
         if (inp && document.activeElement !== inp) inp.value = '';
         if (btn) {
@@ -1002,14 +879,7 @@
           formDiscount.value = '';
           formDiscount.disabled = true;
         }
-        if (pricing.mrpDiscountCents > 0) {
-          setCouponFeedback(
-            'success',
-            '&#10003; You save <strong>' + formatInr(pricing.mrpDiscountCents) + '</strong> off MRP on this order!'
-          );
-        } else {
-          setCouponFeedback('success', '');
-        }
+        setCouponFeedback('success', '');
       }
 
       return pricing;

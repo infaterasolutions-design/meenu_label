@@ -132,27 +132,11 @@
 
       {% assign pdp_v = product.selected_or_first_available_variant %}
       {% assign pdp_list_cents = pdp_v.price | default: product.price %}
-      {% assign pdp_cmp_cents = pdp_v.compare_at_price | default: product.compare_at_price %}
-      {% if pdp_cmp_cents > pdp_list_cents %}
-        {% assign pdp_total_pct = pdp_cmp_cents | minus: pdp_list_cents | times: 100.0 | divided_by: pdp_cmp_cents | round %}
-      {% else %}
-        {% assign pdp_total_pct = 0 %}
-      {% endif %}
 
-      <!-- Unified Decision Block: Price, MRP Savings & Additional Benefits -->
+      <!-- Unified Decision Block: Price & Additional Benefits -->
       <div class="pdp-unified-decision-card" id="pdpUnifiedDecisionCard">
         <div class="pdp-price-row">
           <span class="pdp-price-main" id="pdpPriceMain">{{ pdp_list_cents | money_without_trailing_zeros }}</span>
-          {% if pdp_cmp_cents > pdp_list_cents %}
-            <span class="pdp-price-mrp" id="pdpPriceMrp" title="MRP">{{ pdp_cmp_cents | money_without_trailing_zeros }}</span>
-          {% else %}
-            <span class="pdp-price-mrp" id="pdpPriceMrp" style="display:none;"></span>
-          {% endif %}
-          {% if pdp_total_pct > 0 %}
-            <span class="pdp-price-discount" id="pdpDiscount">{{ pdp_total_pct }}% OFF</span>
-          {% else %}
-            <span class="pdp-price-discount" id="pdpDiscount" style="display:none;"></span>
-          {% endif %}
         </div>
 
         <div class="pdp-tax-note" id="pdpTaxNote">
@@ -168,12 +152,13 @@
             <span class="pdp-benefits-chevron" aria-hidden="true">&#9662;</span>
           </button>
           <div class="pdp-benefits-rows">
+            <div class="pdp-benefit-line pdp-benefit-upi-note">
+              <span>Auto-applied &#8377;100 discount on UPI payments at Checkout</span>
+            </div>
             <div class="pdp-benefit-line pdp-benefit-meta-row">
-              <span>Cash on Delivery &amp; UPI Available</span>
-              <span aria-hidden="true">&bull;</span>
-              <span>24-Hr Mohali Dispatch</span>
-              <span aria-hidden="true">&bull;</span>
-              <span>7-Day Easy Size Exchange</span>
+              <span style="white-space:nowrap;">Cash on Delivery &amp; UPI Available</span>
+              <span style="white-space:nowrap;">&bull; 24-Hr Mohali Dispatch</span>
+              <span style="white-space:nowrap;">&bull; 7-Day Easy Size Exchange</span>
             </div>
           </div>
         </div>
@@ -458,7 +443,7 @@
   <!-- Slim Offer Strip on Mobile Sticky Bar -->
   <div class="pdp-sticky-offer-strip" style="background:#FAF8F5; color:#141210; border-bottom:1px solid #E8E2D8;">
     <span style="margin-right:4px; color:#9E7D47;">&#10024;</span>
-    <span>Ready Stock &bull; COD &amp; Free Express Delivery</span>
+    <span>Ready Stock &bull; COD &amp; Extra UPI Savings at Checkout</span>
   </div>
   <div class="pdp-sticky-bar-inner">
     
@@ -754,6 +739,12 @@
     color: #4A443E;
     font-weight: 500;
   }
+  .pdp-benefit-upi-note {
+    cursor: default;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #141210;
+  }
   .pdp-benefit-meta-row {
     cursor: default;
     padding-top: 5px;
@@ -761,6 +752,7 @@
     font-size: 11px;
     color: #5C554E;
     font-weight: 600;
+    gap: 4px 6px;
   }
   .pdp-cta-pair {
     display: grid;
@@ -1499,17 +1491,10 @@
   function getPdpComputedPrices(variantId) {
     var v = (variantId && pdpVariantsMap[String(variantId)]) || pdpVariantsMap[String(currentSelectedVariantId)] || null;
     var listCents = v ? v.price : {{ product.price | default: 0 }};
-    var cmpCents = v ? v.compareAt : {{ product.compare_at_price | default: 0 }};
     var avail = v ? v.available : {{ product.selected_or_first_available_variant.available | default: false | json }};
-    var totalPct = 0;
-    if (cmpCents > listCents) {
-      totalPct = Math.round(((cmpCents - listCents) * 100) / cmpCents);
-    }
     return {
       listCents: listCents,
-      cmpCents: cmpCents,
       netCents: listCents,
-      totalPct: totalPct,
       available: avail
     };
   }
@@ -1517,28 +1502,10 @@
   function updatePdpDynamicPricing(variantId) {
     var p = getPdpComputedPrices(variantId);
     var mainEl = document.getElementById('pdpPriceMain');
-    var mrpEl = document.getElementById('pdpPriceMrp');
-    var discEl = document.getElementById('pdpDiscount');
     var taxEl = document.getElementById('pdpTaxNote');
     var buyBtn = document.getElementById('pdpBuyNowBtn');
 
     if (mainEl) mainEl.textContent = formatPdpMoney(p.listCents);
-    if (mrpEl) {
-      if (p.cmpCents > p.listCents) {
-        mrpEl.textContent = formatPdpMoney(p.cmpCents);
-        mrpEl.style.display = '';
-      } else {
-        mrpEl.style.display = 'none';
-      }
-    }
-    if (discEl) {
-      if (p.totalPct > 0) {
-        discEl.textContent = p.totalPct + '% OFF';
-        discEl.style.display = '';
-      } else {
-        discEl.style.display = 'none';
-      }
-    }
     if (taxEl) {
       taxEl.innerHTML = 'Inclusive of all taxes &bull; Free Pan-India Shipping';
     }

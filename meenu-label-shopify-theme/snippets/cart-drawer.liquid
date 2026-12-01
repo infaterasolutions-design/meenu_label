@@ -1,15 +1,22 @@
 {% assign drawer_featured_code = settings.featured_coupon_code | strip | upcase %}
 {% assign drawer_featured_pct = settings.featured_coupon_percent | default: 0 | plus: 0 %}
+{% assign drawer_expired_list = 'BF25,FIRST500,USEUPI100,UPI100,RESET' | split: ',' %}
 {% assign drawer_active_code = '' %}
 {% for disc in cart.discount_applications %}
-  {% if drawer_active_code == blank and disc.title != blank %}
-    {% assign drawer_active_code = disc.title | strip | upcase %}
+  {% assign cand_code = disc.title | strip | upcase %}
+  {% if drawer_active_code == blank and cand_code != blank %}
+    {% unless drawer_expired_list contains cand_code %}
+      {% assign drawer_active_code = cand_code %}
+    {% endunless %}
   {% endif %}
 {% endfor %}
 {% if drawer_active_code == blank and cart.discount_codes.size > 0 %}
   {% for dc in cart.discount_codes %}
-    {% if dc.applicable and drawer_active_code == blank %}
-      {% assign drawer_active_code = dc.code | strip | upcase %}
+    {% assign cand_dc = dc.code | strip | upcase %}
+    {% if dc.applicable and drawer_active_code == blank and cand_dc != blank %}
+      {% unless drawer_expired_list contains cand_dc %}
+        {% assign drawer_active_code = cand_dc %}
+      {% endunless %}
     {% endif %}
   {% endfor %}
 {% endif %}

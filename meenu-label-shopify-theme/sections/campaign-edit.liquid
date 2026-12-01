@@ -274,19 +274,10 @@
 {%- assign c1_url = '/products/the-royal-wine-chanderi-festive-suit' -%}
 {%- assign c1_title = 'The Royal Wine Chanderi Festive Suit' -%}
 {%- assign c1_price_str = '₹2,799' -%}
-{%- assign c1_mrp_str = '₹4,499' -%}
-{%- assign c1_savings = 38 -%}
 {%- if c1_prod != blank and c1_prod.id != blank -%}
   {%- assign c1_url = c1_prod.url -%}
   {%- assign c1_title = c1_prod.title -%}
   {%- assign c1_price_str = c1_prod.price | money_without_trailing_zeros -%}
-  {%- if c1_prod.compare_at_price > c1_prod.price -%}
-    {%- assign c1_mrp_str = c1_prod.compare_at_price | money_without_trailing_zeros -%}
-    {%- assign c1_savings = c1_prod.compare_at_price | minus: c1_prod.price | times: 100.0 | divided_by: c1_prod.compare_at_price | round -%}
-  {%- else -%}
-    {%- assign c1_mrp_str = '' -%}
-    {%- assign c1_savings = 0 -%}
-  {%- endif -%}
 {%- else -%}
   {%- if section.settings.card1_url != blank and section.settings.card1_url != '#' and section.settings.card1_url != '/collections/all' -%}
     {%- unless section.settings.card1_url contains 'jaipur-chanderi-silk-festive-suit' -%}
@@ -304,38 +295,20 @@
 {%- assign c2_url = '/products/mustard-crepe-angrakha-co-ord-set' -%}
 {%- assign c2_title = 'The Gulzar Angrakha Crepe Silk Set' -%}
 {%- assign c2_price_str = '₹2,399' -%}
-{%- assign c2_mrp_str = '₹3,799' -%}
-{%- assign c2_savings = 37 -%}
 {%- if c2_prod != blank and c2_prod.id != blank -%}
   {%- assign c2_url = c2_prod.url -%}
   {%- assign c2_title = c2_prod.title -%}
   {%- assign c2_price_str = c2_prod.price | money_without_trailing_zeros -%}
-  {%- if c2_prod.compare_at_price > c2_prod.price -%}
-    {%- assign c2_mrp_str = c2_prod.compare_at_price | money_without_trailing_zeros -%}
-    {%- assign c2_savings = c2_prod.compare_at_price | minus: c2_prod.price | times: 100.0 | divided_by: c2_prod.compare_at_price | round -%}
-  {%- else -%}
-    {%- assign c2_mrp_str = '' -%}
-    {%- assign c2_savings = 0 -%}
-  {%- endif -%}
 {%- endif -%}
 
 {%- assign c3_prod = section.settings.card3_product | default: all_products['white-porcelain-floral-wrap-dress'] -%}
 {%- assign c3_url = '/products/white-porcelain-floral-wrap-dress' -%}
 {%- assign c3_title = 'The White Porcelain Floral Wrap Dress' -%}
 {%- assign c3_price_str = '₹2,399' -%}
-{%- assign c3_mrp_str = '₹3,799' -%}
-{%- assign c3_savings = 37 -%}
 {%- if c3_prod != blank and c3_prod.id != blank -%}
   {%- assign c3_url = c3_prod.url -%}
   {%- assign c3_title = c3_prod.title -%}
   {%- assign c3_price_str = c3_prod.price | money_without_trailing_zeros -%}
-  {%- if c3_prod.compare_at_price > c3_prod.price -%}
-    {%- assign c3_mrp_str = c3_prod.compare_at_price | money_without_trailing_zeros -%}
-    {%- assign c3_savings = c3_prod.compare_at_price | minus: c3_prod.price | times: 100.0 | divided_by: c3_prod.compare_at_price | round -%}
-  {%- else -%}
-    {%- assign c3_mrp_str = '' -%}
-    {%- assign c3_savings = 0 -%}
-  {%- endif -%}
 {%- endif -%}
 
 <section class="campaign-edit-section" id="campaign-edit">
@@ -360,12 +333,6 @@
         <h3 class="campaign-hero-name">{{ c1_title }}</h3>
         <div class="campaign-hero-meta">
           <span class="campaign-price">{{ c1_price_str }}</span>
-          {%- if c1_mrp_str != blank -%}
-            <span class="campaign-mrp">{{ c1_mrp_str }}</span>
-          {%- endif -%}
-          {%- if c1_savings > 0 -%}
-            <span class="campaign-discount-pill">{{ c1_savings }}% OFF</span>
-          {%- endif -%}
           <span style="font-size:12px; color:rgba(255,255,255,0.7);">&bull; {{ section.settings.card1_fabric | default: 'Handcrafted Chanderi &amp; Zari' }}</span>
         </div>
         <div class="campaign-hero-actions" onclick="event.stopPropagation()">
@@ -397,12 +364,6 @@
           <div class="campaign-sub-meta" onclick="event.stopPropagation()">
             <div class="campaign-sub-prices">
               <span class="campaign-sub-price">{{ c2_price_str }}</span>
-              {%- if c2_mrp_str != blank -%}
-                <span class="campaign-sub-mrp">{{ c2_mrp_str }}</span>
-              {%- endif -%}
-              {%- if c2_savings > 0 -%}
-                <span class="campaign-discount-pill">{{ c2_savings }}% OFF</span>
-              {%- endif -%}
             </div>
             <a href="{{ c2_url }}" class="btn-campaign-sub">
               <span>SHOP LOOK</span>
@@ -426,12 +387,6 @@
           <div class="campaign-sub-meta" onclick="event.stopPropagation()">
             <div class="campaign-sub-prices">
               <span class="campaign-sub-price">{{ c3_price_str }}</span>
-              {%- if c3_mrp_str != blank -%}
-                <span class="campaign-sub-mrp">{{ c3_mrp_str }}</span>
-              {%- endif -%}
-              {%- if c3_savings > 0 -%}
-                <span class="campaign-discount-pill">{{ c3_savings }}% OFF</span>
-              {%- endif -%}
             </div>
             <a href="{{ c3_url }}" class="btn-campaign-sub">
               <span>SHOP LOOK</span>

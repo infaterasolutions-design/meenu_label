@@ -4,16 +4,8 @@
     <div class="ann-left">
       <span>&#9889; READY STOCK &bull; DISPATCHES IN 24 HRS FROM MOHALI</span>
     </div>
-    <div class="ann-center" id="annDesktopCenter" style="position:relative; height:26px; min-width:460px; flex-shrink:0; display:flex; align-items:center; justify-content:center;">
-      <div class="ann-desk-item active">
-        <span>&#9992;&#65039; FREE PAN-INDIA EXPRESS DELIVERY &bull; COD &amp; UPI</span>
-      </div>
-      <div class="ann-desk-item" onclick="openSizeGuideModal()" style="cursor:pointer;">
-        <span>&#128207; TRUE TO SIZE &bull; 7-DAY EASY SIZE EXCHANGE</span>
-      </div>
-      <div class="ann-desk-item">
-        <span>HANDCRAFTED IN MOHALI ATELIER</span>
-      </div>
+    <div class="ann-center">
+      <span class="ann-upi-highlight">&#10024; FLAT &#8377;100 OFF ON UPI &bull; AUTO-APPLIED AT CHECKOUT</span>
     </div>
     <div class="ann-right">
       <span>FREE PAN-INDIA EXPRESS SHIPPING</span>
@@ -24,6 +16,9 @@
   <!-- Mobile Auto-Slider Ticker: Cycles smoothly between key updates -->
   <div class="ann-mobile-ticker" id="annMobileTicker">
     <div class="ticker-item active">
+      <span style="color:#E8D3B9; font-weight:700;">&#10024; FLAT &#8377;100 OFF ON UPI / PREPAID &bull; AUTO-APPLIED AT CHECKOUT</span>
+    </div>
+    <div class="ticker-item">
       <span>&#9889; READY STOCK &bull; DISPATCHES IN 24 HRS FROM MOHALI</span>
     </div>
     <div class="ticker-item">
@@ -36,10 +31,9 @@
 </div>
 
 <style>
-  .announcement-bar .upi-ann-badge,
-  .announcement-bar .upi-code-pill,
   .announcement-bar .ann-left,
-  .announcement-bar .ann-right {
+  .announcement-bar .ann-right,
+  .announcement-bar .ann-upi-highlight {
     white-space: nowrap !important;
   }
   .ann-desktop-row {
@@ -47,28 +41,19 @@
     width: 100%;
     justify-content: space-between;
     align-items: center;
+    gap: 16px;
   }
-  .ann-desk-item {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
+  .ann-desktop-row .ann-center {
+    flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px);
-    transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
-    pointer-events: none;
+    min-width: 0;
   }
-  .ann-desk-item.active {
-    opacity: 1;
-    visibility: visible;
-    transform: translateY(0);
-    transition: opacity 0.22s ease 0.18s, transform 0.22s ease 0.18s, visibility 0s linear 0.18s;
-    pointer-events: auto;
+  .ann-upi-highlight {
+    color: #E8D3B9;
+    font-weight: 700;
+    letter-spacing: 0.08em;
   }
   .ann-mobile-ticker {
     display: none;
@@ -92,8 +77,8 @@
     transform: translateY(-6px);
     transition: opacity 0.16s ease, transform 0.16s ease, visibility 0s linear 0.16s;
     pointer-events: none;
-    font-size: 10px;
-    letter-spacing: 0.06em;
+    font-size: 9.2px;
+    letter-spacing: 0.03em;
     font-weight: 600;
     white-space: nowrap;
     overflow: hidden;
@@ -107,6 +92,13 @@
     pointer-events: auto;
   }
 
+  @media (max-width: 1180px) {
+    .announcement-bar {
+      font-size: 10px !important;
+      padding: 7px 18px !important;
+      letter-spacing: 0.05em !important;
+    }
+  }
   @media (max-width: 991px) {
     .ann-desktop-row {
       display: none !important;
@@ -117,29 +109,14 @@
       justify-content: center;
     }
     .announcement-bar {
-      padding: 5px 10px !important;
+      padding: 5px 8px !important;
       justify-content: center !important;
-    }
-    .ann-mobile-ticker .upi-ann-badge {
-      font-size: 10px !important;
-      gap: 4px !important;
     }
   }
 </style>
 
 <script>
   document.addEventListener('DOMContentLoaded', function() {
-    // Desktop center ticker rotation
-    var deskItems = document.querySelectorAll('#annDesktopCenter .ann-desk-item');
-    if (deskItems && deskItems.length > 1) {
-      var deskIdx = 0;
-      setInterval(function() {
-        deskItems[deskIdx].classList.remove('active');
-        deskIdx = (deskIdx + 1) % deskItems.length;
-        deskItems[deskIdx].classList.add('active');
-      }, 3500);
-    }
-
     // Mobile ticker rotation
     var items = document.querySelectorAll('#annMobileTicker .ticker-item');
     if (!items || items.length < 2) return;
@@ -148,7 +125,7 @@
       items[currentIndex].classList.remove('active');
       currentIndex = (currentIndex + 1) % items.length;
       items[currentIndex].classList.add('active');
-    }, 3200);
+    }, 3400);
   });
 </script>
 
