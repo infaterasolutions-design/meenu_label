@@ -70,9 +70,14 @@
         "reel_6"
       ],
       "settings": {}
+    },
+    "design_catalog": {
+      "type": "bespoke-design-catalog",
+      "settings": {}
     }
   },
   "order": [
-    "main"
+    "main",
+    "design_catalog"
   ]
 }

@@ -1,0 +1,722 @@
+{%- assign raw_wa = section.settings.whatsapp_number | default: settings.whatsapp_number | default: '918511616133' -%}
+{%- assign wa_digits = raw_wa | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')' -%}
+
+<div class="pdp-section bespoke-pdp-section">
+  <!-- Breadcrumb -->
+  <div class="pdp-top-bar">
+    <div class="pdp-breadcrumb">
+      <a href="/">HOME</a> &nbsp;/&nbsp;
+      <a href="/pages/bespoke">BESPOKE ATELIER</a> &nbsp;/&nbsp;
+      <span style="color:var(--text-main); font-weight:700;">{{ product.title | upcase }}</span>
+    </div>
+  </div>
+
+  <div class="pdp-grid">
+    <!-- Left: Bespoke 2-Image Gallery + Thumbnails -->
+    <div class="pdp-gallery-col">
+      <div class="pdp-main-image-wrap" id="bespokeMainImageWrap">
+        <button type="button"
+                class="pdp-img-back-btn"
+                id="bespokeSmartBackBtn"
+                onclick="handleBespokePdpBack()"
+                data-fallback-url="/pages/bespoke"
+                title="Back to Bespoke Atelier"
+                aria-label="Back to Bespoke Atelier">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <div class="pdp-gallery-badges">
+          <span class="pdp-badge-pill" id="bespokeStageBadge">1. REAL DESIGN ON FABRIC</span>
+          {% if product.images.size > 1 %}
+            <span class="pdp-badge-pill pdp-badge-gold" id="bespokeCounterPill">1 / {{ product.images.size }}</span>
+          {% else %}
+            <span class="pdp-badge-pill pdp-badge-gold">CUSTOM TO ORDER</span>
+          {% endif %}
+        </div>
+
+        <button type="button" class="pdp-wishlist-toggle" id="pdpWishlistBtn"
+                data-wishlist-id="{{ product.id }}"
+                data-wishlist-title="{{ product.title | escape }}"
+                data-wishlist-price="{% if product.price > 0 %}Starting from {{ product.price | money_without_trailing_zeros | escape }}{% else %}Custom Quote{% endif %}"
+                data-wishlist-image="{{ product.featured_image | default: product.images.first | image_url: width: 300 }}"
+                data-wishlist-url="{{ product.url }}"
+                onclick="toggleWishlist(this)"
+                title="Save to Wishlist"
+                aria-label="Save to Wishlist">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+
+        {% if product.images.size > 0 %}
+          <div class="pdp-slider-track" id="bespokeSliderTrack">
+            {% for image in product.images %}
+              <div class="pdp-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.index0 }}">
+                <img {% if forloop.first %}id="bespokeMainImg"{% endif %}
+                     src="{{ image | image_url: width: 900, format: 'webp' }}"
+                     alt="{{ image.alt | default: product.title | escape }}"
+                     class="pdp-main-image"
+                     loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                     decoding="async"
+                     {% if forloop.first %}fetchpriority="high"{% endif %}
+                     onclick="openBespokeLightbox('{{ image | image_url: width: 1400 }}')"
+                     title="Click to inspect embroidery detail">
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="bespoke-empty-gallery">
+            <span style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:#141210;">{{ product.title }}</span>
+            <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.12em;">Hand-Embroidered Bespoke Archive</span>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if product.images.size > 1 %}
+        <div class="pdp-thumbnails-rail bespoke-thumbs-rail" id="bespokePdpThumbs">
+          {% for image in product.images %}
+            <button type="button"
+                    class="pdp-thumb-item bespoke-thumb-item {% if forloop.first %}active{% endif %}"
+                    data-index="{{ forloop.index0 }}"
+                    onclick="selectBespokeGallerySlide({{ forloop.index0 }})"
+                    aria-label="View {% if forloop.first %}Real Design on Fabric{% else %}Stitched Visualization {{ forloop.index }}{% endif %}">
+              <img src="{{ image | image_url: width: 140, height: 180, crop: 'center', format: 'webp' }}"
+                   alt="{{ image.alt | default: product.title | escape }}"
+                   loading="lazy"
+                   width="140"
+                   height="180">
+              <span class="bespoke-thumb-cap">
+                {% if forloop.first %}1. Real Fabric{% else %}{{ forloop.index }}. Stitched Look{% endif %}
+              </span>
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Bespoke Design Info, Clarity Note & Custom Commission Selectors -->
+    <div class="pdp-info-col">
+      <div class="pdp-tag-row">
+        <span class="pdp-collection-tag">MEENU LABEL BESPOKE &bull; HAND-EMBROIDERED DESIGN ARCHIVE</span>
+      </div>
+
+      <h1 class="pdp-title" id="bespokePdpTitle">{{ product.title }}</h1>
+
+      <div class="bespoke-pdp-price-card">
+        <div class="bespoke-pdp-price">
+          {% if product.price > 0 %}
+            Starting from {{ product.price | money_without_trailing_zeros }}
+          {% else %}
+            Custom Quote on Consultation
+          {% endif %}
+        </div>
+        <div class="bespoke-pdp-timeline">
+          Made to Order &bull; 12&ndash;18 Days Hand-Crafting &bull; Mohali &amp; Chandigarh Atelier
+        </div>
+      </div>
+
+      <!-- 2-Image Clarity System Note -->
+      <div class="bespoke-clarity-note" role="note">
+        <strong>2-Image Atelier Preview:</strong> Photo 1 shows our real hand-embroidery on unstitched fabric &bull; Photo 2 is an AI visualization showing how this pattern looks once crafted into a Lehenga or Suit. We can customize this design&mdash;or create your own design&mdash;into any outfit.
+      </div>
+
+      <!-- Selector 1: Outfit Type -->
+      <div class="bespoke-selector-block">
+        <div class="bespoke-selector-label">1. Choose What We Craft For You</div>
+        <div class="bespoke-pill-grid" id="bespokeOutfitPills">
+          <button type="button" class="bespoke-choice-pill is-selected" data-value="Bridal / Festive Lehenga" onclick="selectBespokeOutfit(this)">Bridal / Festive Lehenga</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Custom Suit / Anarkali" onclick="selectBespokeOutfit(this)">Custom Suit / Anarkali</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Designer Heavy Blouse" onclick="selectBespokeOutfit(this)">Designer Heavy Blouse</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Heavy Dupatta" onclick="selectBespokeOutfit(this)">Heavy Dupatta</button>
+        </div>
+      </div>
+
+      <!-- Selector 2: Fit & Shade Preferences -->
+      <div class="bespoke-selector-block">
+        <div class="bespoke-selector-label">2. Fit &amp; Shade Preference <span class="bespoke-selector-hint">(Select one or more)</span></div>
+        <div class="bespoke-pill-grid" id="bespokePrefPills">
+          <button type="button" class="bespoke-choice-pill is-selected" data-value="Custom Size (XS-5XL)" onclick="toggleBespokePref(this)">Custom Size (XS&ndash;5XL)</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Custom Colour Dyeing" onclick="toggleBespokePref(this)">Custom Colour Dyeing</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Match My Reference Photo" onclick="toggleBespokePref(this)">Match My Reference Photo</button>
+        </div>
+      </div>
+
+      <!-- Primary Bespoke WhatsApp Commission CTA -->
+      <div class="bespoke-pdp-actions">
+        <a id="bespokeCommissionWaBtn"
+           href="https://wa.me/{{ wa_digits }}?text={{ 'Hi Meenu Label Bespoke Atelier! I would like to commission "' | append: product.title | append: '" as a Bridal / Festive Lehenga (Preference: Custom Size XS-5XL). Please share customization details and final quote.' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="bespoke-commission-btn">
+          COMMISSION THIS DESIGN ON WHATSAPP &rarr;
+        </a>
+      </div>
+
+      <!-- Secondary Custom Reference Card -->
+      <div class="bespoke-own-design-card">
+        <div class="bespoke-own-eyebrow">BESPOKE COMMISSION FROM YOUR PHOTO</div>
+        <h3 class="bespoke-own-heading">Have Your Own Design or Photo You Want Us to Make?</h3>
+        <p class="bespoke-own-copy">Share your sketch, colour inspiration, or bridal lehenga/suit photo and our Mohali karigars will dye and hand-craft it from scratch.</p>
+        <a href="https://wa.me/{{ wa_digits }}?text={{ 'Hi Meenu Label Atelier! I have my own design/reference photo that I would like you to make, inspired by "' | append: product.title | append: '".' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="bespoke-own-link">
+          SHARE YOUR REFERENCE PHOTO ON WHATSAPP &rarr;
+        </a>
+      </div>
+
+      <!-- Accordions: Design Details & Atelier Process -->
+      <div class="pdp-accordions" style="margin-top: 8px;">
+        {% if product.description != blank %}
+          <div class="pdp-accordion-item open">
+            <div class="pdp-accordion-header" onclick="toggleBespokeAccordion(this)">
+              <span>Embroidery Details &amp; Fabric Notes</span>
+              <span class="pdp-accordion-icon">&minus;</span>
+            </div>
+            <div class="pdp-accordion-content" style="display:block;">
+              {{ product.description }}
+            </div>
+          </div>
+        {% endif %}
+        <div class="pdp-accordion-item {% if product.description == blank %}open{% endif %}">
+          <div class="pdp-accordion-header" onclick="toggleBespokeAccordion(this)">
+            <span>How Bespoke Commission Works (Mohali Atelier)</span>
+            <span class="pdp-accordion-icon">{% if product.description == blank %}&minus;{% else %}&plus;{% endif %}</span>
+          </div>
+          <div class="pdp-accordion-content" {% if product.description == blank %}style="display:block;"{% endif %}>
+            1. Confirm your outfit silhouette (Lehenga, Suit, Anarkali, Blouse, or Dupatta) and custom shade with our senior stylist.<br>
+            2. Approve live daylight fabric &amp; silk thread dye swatches via WhatsApp video before embroidery begins.<br>
+            3. Follow karigar wooden adda progress clips over 12&ndash;18 days until doorstep express dispatch.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox Zoom Modal -->
+<div id="bespokeLightboxModal" class="shopify-lightbox-modal" onclick="closeBespokeLightbox()">
+  <button type="button" class="shopify-lightbox-close" onclick="closeBespokeLightbox()" aria-label="Close high-resolution zoom">&times;</button>
+  <img id="bespokeLightboxImg" src="" alt="{{ product.title | escape }}" onclick="event.stopPropagation()">
+</div>
+
+<style>
+  .bespoke-pdp-section {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 20px 24px 64px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #141210;
+  }
+  .pdp-top-bar {
+    margin-bottom: 10px !important;
+    padding-bottom: 0 !important;
+    border-bottom: none !important;
+  }
+  .pdp-breadcrumb {
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+    display: block !important;
+    font-size: 10.5px !important;
+    line-height: 1.35 !important;
+    color: #7C736A !important;
+  }
+  .pdp-main-image-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3 !important;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #F4EFEB;
+    border: 1px solid #E8E2D8;
+    touch-action: pan-y pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .pdp-slider-track {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    transition: transform 0.28s cubic-bezier(0.25, 1, 0.5, 1);
+    will-change: transform;
+    position: relative;
+    z-index: 1;
+  }
+  .pdp-slide {
+    flex: 0 0 100%;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    overflow: hidden;
+  }
+  .pdp-main-image {
+    width: 100% !important;
+    height: 100% !important;
+    aspect-ratio: 2 / 3 !important;
+    object-fit: cover !important;
+    object-position: center top !important;
+    display: block !important;
+    cursor: zoom-in;
+  }
+  .pdp-img-back-btn {
+    position: absolute !important;
+    top: 14px !important;
+    left: 14px !important;
+    width: 36px !important;
+    height: 36px !important;
+    border-radius: 50% !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+    backdrop-filter: blur(8px) !important;
+    border: 1px solid rgba(20, 18, 16, 0.1) !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    color: #141210 !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+    padding: 0 !important;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08) !important;
+    touch-action: manipulation;
+  }
+  .pdp-wishlist-toggle {
+    top: 14px !important;
+    right: 14px !important;
+    width: 36px !important;
+    height: 36px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    border: 1px solid rgba(20, 18, 16, 0.1) !important;
+    z-index: 10 !important;
+  }
+  .pdp-gallery-badges {
+    top: auto !important;
+    bottom: 14px !important;
+    left: 14px !important;
+    right: 14px !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    gap: 6px !important;
+    z-index: 10 !important;
+  }
+  .pdp-badge-pill {
+    font-size: 10px !important;
+    padding: 5px 11px !important;
+  }
+  .pdp-thumbnails-rail {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .bespoke-thumbs-rail .bespoke-thumb-item {
+    flex: 0 0 78px !important;
+    width: 78px !important;
+    aspect-ratio: auto !important;
+    height: auto !important;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    border: 1px solid #E8E2D8;
+    border-radius: 8px;
+    padding: 3px;
+    background: #FAF8F5;
+    cursor: pointer;
+    opacity: 0.72;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+  }
+  .bespoke-thumbs-rail .bespoke-thumb-item.active {
+    opacity: 1;
+    border-color: #9E7D47;
+    background: #FFFFFF;
+  }
+  .bespoke-thumbs-rail .bespoke-thumb-item img {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    height: auto;
+    object-fit: cover;
+    object-position: top center;
+    border-radius: 5px;
+    display: block;
+  }
+  .bespoke-thumb-cap {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    color: #5C554E;
+    white-space: nowrap;
+  }
+  .bespoke-thumb-item.active .bespoke-thumb-cap {
+    color: #141210;
+  }
+  .shopify-lightbox-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 14, 12, 0.94);
+    backdrop-filter: blur(12px);
+    z-index: 99999;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    cursor: zoom-out;
+  }
+  .shopify-lightbox-modal.open {
+    display: flex;
+  }
+  .shopify-lightbox-modal img {
+    max-width: 90vw;
+    max-height: 90vh;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .shopify-lightbox-close {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255, 255, 255, 0.15);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #FFFFFF;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .bespoke-empty-gallery {
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background: #F3EFE8;
+    border: 1px solid #E8E2D8;
+    padding: 24px;
+    text-align: center;
+  }
+  .bespoke-pdp-price-card {
+    background: #FAF8F5;
+    border: 1px solid #E8E2D8;
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .bespoke-pdp-price {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #141210;
+    line-height: 1.15;
+    margin-bottom: 4px;
+  }
+  .bespoke-pdp-timeline {
+    font-size: 12px;
+    font-weight: 600;
+    color: #9E7D47;
+    letter-spacing: 0.03em;
+  }
+  .bespoke-clarity-note {
+    background: #F3EFE8;
+    border: 1px solid #E8E2D8;
+    border-left: 2px solid #9E7D47;
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: #3D3833;
+    margin-bottom: 18px;
+  }
+  .bespoke-selector-block {
+    margin-bottom: 16px;
+  }
+  .bespoke-selector-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #141210;
+    margin-bottom: 8px;
+  }
+  .bespoke-selector-hint {
+    font-weight: 500;
+    text-transform: none;
+    letter-spacing: 0.02em;
+    color: #7A7267;
+  }
+  .bespoke-pill-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .bespoke-choice-pill {
+    appearance: none;
+    background: #FAF8F5;
+    border: 1px solid #E8E2D8;
+    border-radius: 4px;
+    padding: 9px 13px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: #141210;
+    cursor: pointer;
+    transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+  }
+  .bespoke-choice-pill:hover {
+    background: #F3EFE8;
+    border-color: #9E7D47;
+  }
+  .bespoke-choice-pill.is-selected {
+    background: #141210;
+    border-color: #141210;
+    color: #FAF8F5;
+  }
+  .bespoke-pdp-actions {
+    margin: 18px 0 16px;
+  }
+  .bespoke-commission-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 50px;
+    padding: 15px 18px;
+    background: #141210;
+    color: #FAF8F5 !important;
+    text-decoration: none !important;
+    border: 1px solid #141210;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-align: center;
+    transition: background 0.2s ease;
+  }
+  .bespoke-commission-btn:hover {
+    background: #2E2925;
+  }
+  .bespoke-own-design-card {
+    background: #F3EFE8;
+    border: 1px solid #E8E2D8;
+    border-left: 2px solid #9E7D47;
+    border-radius: 4px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+  }
+  .bespoke-own-eyebrow {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9E7D47;
+    margin-bottom: 4px;
+  }
+  .bespoke-own-heading {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 19px;
+    font-weight: 600;
+    color: #141210;
+    margin: 0 0 6px;
+    line-height: 1.25;
+  }
+  .bespoke-own-copy {
+    font-size: 12.5px;
+    color: #5C554E;
+    line-height: 1.5;
+    margin: 0 0 10px;
+  }
+  .bespoke-own-link {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: #141210 !important;
+    text-decoration: underline !important;
+    text-underline-offset: 4px;
+  }
+  .bespoke-own-link:hover {
+    color: #9E7D47 !important;
+  }
+
+  @media (max-width: 900px) {
+    .bespoke-pdp-section {
+      padding: 10px 14px 56px !important;
+      max-width: 100vw !important;
+      width: 100% !important;
+      overflow-x: hidden !important;
+      box-sizing: border-box !important;
+    }
+    .pdp-grid {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 14px !important;
+    }
+    .pdp-gallery-col {
+      position: static !important;
+      height: auto !important;
+    }
+    .bespoke-pdp-price {
+      font-size: 24px;
+    }
+    .bespoke-choice-pill {
+      padding: 8px 11px;
+      font-size: 11.5px;
+    }
+  }
+</style>
+
+<script>
+  (function() {
+    var totalBespokeSlides = {{ product.images.size | default: 0 }};
+    var currentSlideIdx = 0;
+    var productTitle = {{ product.title | json }};
+    var waPhone = {{ wa_digits | json }};
+
+    window.handleBespokePdpBack = function() {
+      var isFromBespoke = false;
+      try {
+        if (document.referrer && document.referrer.indexOf('/pages/bespoke') !== -1) {
+          isFromBespoke = true;
+        }
+      } catch (e) {}
+      if (isFromBespoke && window.history && window.history.length > 1) {
+        window.history.back();
+      } else {
+        window.location.href = '/pages/bespoke';
+      }
+    };
+
+    window.selectBespokeGallerySlide = function(idx) {
+      if (totalBespokeSlides <= 0) return;
+      currentSlideIdx = Math.max(0, Math.min(totalBespokeSlides - 1, idx));
+
+      var track = document.getElementById('bespokeSliderTrack');
+      if (track) {
+        track.style.transform = 'translate3d(-' + (currentSlideIdx * 100) + '%, 0, 0)';
+      }
+      var thumbs = document.querySelectorAll('#bespokePdpThumbs .bespoke-thumb-item');
+      thumbs.forEach(function(t, i) {
+        t.classList.toggle('active', i === currentSlideIdx);
+      });
+      var badge = document.getElementById('bespokeStageBadge');
+      if (badge) {
+        badge.textContent = currentSlideIdx === 0
+          ? '1. REAL DESIGN ON FABRIC'
+          : '2. STITCHED VISUALIZATION — LEHENGA / SUIT';
+      }
+      var counter = document.getElementById('bespokeCounterPill');
+      if (counter) {
+        counter.textContent = (currentSlideIdx + 1) + ' / ' + totalBespokeSlides;
+      }
+    };
+
+    // Finger swipe support on main image
+    var wrap = document.getElementById('bespokeMainImageWrap');
+    if (wrap && totalBespokeSlides > 1) {
+      var startX = 0;
+      var startY = 0;
+      wrap.addEventListener('touchstart', function(e) {
+        if (!e.touches || e.touches.length > 1) return;
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      wrap.addEventListener('touchend', function(e) {
+        if (!e.changedTouches || e.changedTouches.length === 0) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0 && currentSlideIdx < totalBespokeSlides - 1) {
+            window.selectBespokeGallerySlide(currentSlideIdx + 1);
+          } else if (dx > 0 && currentSlideIdx > 0) {
+            window.selectBespokeGallerySlide(currentSlideIdx - 1);
+          }
+        }
+      }, { passive: true });
+    }
+
+    function updateCommissionWaUrl() {
+      var outfitBtn = document.querySelector('#bespokeOutfitPills .bespoke-choice-pill.is-selected');
+      var outfit = outfitBtn ? outfitBtn.getAttribute('data-value') : 'Bridal / Festive Lehenga';
+      var prefBtns = document.querySelectorAll('#bespokePrefPills .bespoke-choice-pill.is-selected');
+      var prefs = [];
+      prefBtns.forEach(function(b) {
+        var v = b.getAttribute('data-value');
+        if (v) prefs.push(v);
+      });
+      var prefText = prefs.length > 0 ? prefs.join(', ') : 'Custom Size (XS-5XL)';
+      var msg = 'Hi Meenu Label Bespoke Atelier! I would like to commission "' + productTitle +
+        '" as a ' + outfit + ' (Preference: ' + prefText + '). Please share customization details and final quote.';
+      var btn = document.getElementById('bespokeCommissionWaBtn');
+      if (btn) {
+        btn.href = 'https://wa.me/' + waPhone + '?text=' + encodeURIComponent(msg);
+      }
+    }
+
+    window.selectBespokeOutfit = function(btn) {
+      var all = document.querySelectorAll('#bespokeOutfitPills .bespoke-choice-pill');
+      all.forEach(function(b) { b.classList.remove('is-selected'); });
+      if (btn) btn.classList.add('is-selected');
+      updateCommissionWaUrl();
+    };
+
+    window.toggleBespokePref = function(btn) {
+      if (!btn) return;
+      btn.classList.toggle('is-selected');
+      var anySelected = document.querySelectorAll('#bespokePrefPills .bespoke-choice-pill.is-selected').length > 0;
+      if (!anySelected) btn.classList.add('is-selected');
+      updateCommissionWaUrl();
+    };
+
+    window.openBespokeLightbox = function(src) {
+      var modal = document.getElementById('bespokeLightboxModal');
+      var img = document.getElementById('bespokeLightboxImg');
+      if (modal && img && src) {
+        img.src = src;
+        modal.classList.add('open');
+      }
+    };
+
+    window.closeBespokeLightbox = function() {
+      var modal = document.getElementById('bespokeLightboxModal');
+      if (modal) modal.classList.remove('open');
+    };
+
+    window.toggleBespokeAccordion = function(header) {
+      var item = header.parentElement;
+      var content = item.querySelector('.pdp-accordion-content');
+      var icon = item.querySelector('.pdp-accordion-icon');
+      var isOpen = item.classList.toggle('open');
+      if (content) content.style.display = isOpen ? 'block' : 'none';
+      if (icon) icon.innerHTML = isOpen ? '&minus;' : '&plus;';
+    };
+
+    updateCommissionWaUrl();
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "Bespoke Design Product",
+  "settings": [
+    {
+      "type": "text",
+      "id": "whatsapp_number",
+      "label": "WhatsApp Concierge Number",
+      "default": "918511616133"
+    }
+  ]
+}
+{% endschema %}
