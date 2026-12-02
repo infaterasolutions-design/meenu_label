@@ -46,9 +46,9 @@
     {% endif %}
 
     {% if template.name == 'index' %}
-      <!-- LCP Hero Image Preload (High-Priority Mobile & Desktop) -->
-      <link rel="preload" as="image" href="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}" media="(max-width: 768px)" fetchpriority="high">
-      <link rel="preload" as="image" href="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}" media="(min-width: 769px)" fetchpriority="high">
+      <!-- LCP Hero Image Preload (High-Priority Mobile & Desktop Slide 1) -->
+      <link rel="preload" as="image" href="{{ 'banner_custom_couture_mob.jpg' | asset_url }}" media="(max-width: 768px)" fetchpriority="high">
+      <link rel="preload" as="image" href="{{ 'banner_custom_couture.jpg' | asset_url }}" media="(min-width: 769px)" fetchpriority="high">
     {% endif %}
 
     <!-- Optimized Non-Blocking Google Fonts -->

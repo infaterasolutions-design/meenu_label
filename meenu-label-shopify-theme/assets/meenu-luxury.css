@@ -1446,13 +1446,13 @@
     }
     .snitch-track {
       display: flex;
-      width: 300%;
+      width: 400%;
       height: 100%;
       transition: transform 0.38s cubic-bezier(0.25, 1, 0.5, 1);
       will-change: transform;
     }
     .snitch-slide {
-      width: 33.333333%;
+      width: 25%;
       height: 100%;
       position: relative;
       background-size: cover;
@@ -6186,6 +6186,21 @@
   background-repeat: no-repeat !important;
   cursor: pointer !important;
 }
+.hero-slide-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.hero-slide-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  user-select: none;
+  -webkit-user-drag: none;
+}
 .snitch-slide.snitch-slide-hero1::after,
 .snitch-slide.snitch-slide-hero2::after,
 .snitch-slide.snitch-slide-hero3::after,
@@ -6196,7 +6211,7 @@
 }
 @media (max-width: 768px) {
   .snitch-hero-viewport {
-    aspect-ratio: 4 / 5 !important;
+    aspect-ratio: 3 / 4 !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;

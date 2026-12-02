@@ -1,6 +1,14 @@
-{%- assign slide_count = 3 -%}
+{%- assign slide_count = 4 -%}
 {%- assign track_width_pct = slide_count | times: 100 -%}
 {%- assign slide_width_pct = 100.0 | divided_by: slide_count -%}
+{%- assign s1_desk = 'banner_custom_couture.jpg' | asset_url -%}
+{%- if section.settings.slide_1_desktop_image != blank -%}
+  {%- assign s1_desk = section.settings.slide_1_desktop_image | image_url: width: 1920 -%}
+{%- endif -%}
+{%- assign s1_mob = 'banner_custom_couture_mob.jpg' | asset_url -%}
+{%- if section.settings.slide_1_mobile_image != blank -%}
+  {%- assign s1_mob = section.settings.slide_1_mobile_image | image_url: width: 1200 -%}
+{%- endif -%}
 
 <style>
 .snitch-hero-section {
@@ -106,8 +114,12 @@
   .snitch-hero-viewport {
     width: 100% !important;
     max-width: 1500px !important;
-    aspect-ratio: 1824 / 862 !important;
+    aspect-ratio: 16 / 9 !important;
     height: auto !important;
+  }
+  .hero-slide-img {
+    object-fit: cover;
+    object-position: center center;
   }
   .snitch-slide.snitch-slide-hero2 {
     background-image: url('{{ "banner_grace_in_every_drape.jpg" | asset_url }}');
@@ -115,12 +127,16 @@
 }
 @media (max-width: 768px) {
   .snitch-hero-viewport {
-    aspect-ratio: 4 / 5 !important;
+    aspect-ratio: 3 / 4 !important;
     height: auto !important;
     min-height: 0 !important;
     max-height: none !important;
     width: 100% !important;
     max-width: 100% !important;
+  }
+  .hero-slide-img {
+    object-fit: cover;
+    object-position: center top;
   }
   .slider-chevron { display: none !important; }
   .snitch-slide.snitch-slide-hero2 {
@@ -173,16 +189,66 @@
   <div class="snitch-hero-viewport" id="heroSlider">
     <div class="snitch-track" id="sliderTrack" data-slide-count="{{ slide_count }}">
       
-      <!-- Slide 1 (LCP Preloaded Hero Banner): Grace in Every Drape -->
-      <div class="snitch-slide snitch-slide-hero2" data-href="/collections/all" onclick="handleHeroSlideClick(this, event)" style="cursor: pointer;" title="Shop Grace in Every Drape">
+      <!-- Slide 1 (LCP Preloaded Hero Banner): Custom Couture Atelier -->
+      <div class="snitch-slide snitch-slide-hero1 active"
+           data-href="/pages/bespoke"
+           data-cta-note="BESPOKE ATELIER &bull; HANDCRAFTED IN MOHALI FROM SCRATCH"
+           data-cta-label="EXPLORE CUSTOM DESIGNS"
+           data-cta-url="/pages/bespoke"
+           onclick="handleHeroSlideClick(this, event)"
+           style="cursor: pointer;"
+           title="Custom Lehengas &amp; Suits — Bespoke Atelier">
+        <picture class="hero-slide-picture">
+          <source media="(max-width: 768px)" srcset="{{ s1_mob }}">
+          <img src="{{ s1_desk }}"
+               alt="Meenu Label Bespoke Atelier — Custom Lehengas &amp; Suits Crafted From Scratch"
+               class="hero-slide-img"
+               width="1672"
+               height="941"
+               loading="eager"
+               decoding="async"
+               fetchpriority="high"
+               draggable="false">
+        </picture>
       </div>
 
-      <!-- Slide 2: Everyday Dresses -->
-      <div class="snitch-slide snitch-slide-hero3" data-href="/collections/dresses" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_everyday_dresses.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_everyday_dresses_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Everyday Dresses Collection">
+      <!-- Slide 2: Grace in Every Drape -->
+      <div class="snitch-slide snitch-slide-hero2"
+           data-href="/collections/all"
+           data-cta-note="LIMITED BATCH COUTURE &bull; PURE BREATHABLE SILKS"
+           data-cta-label="{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' | escape }}"
+           data-cta-url="{{ section.settings.bf_cta_url | default: '/collections/all' | escape }}"
+           data-bg-desktop="{{ 'banner_grace_in_every_drape.jpg' | asset_url }}"
+           data-bg-mobile="{{ 'banner_grace_in_every_drape_mob.jpg' | asset_url }}"
+           onclick="handleHeroSlideClick(this, event)"
+           style="cursor: pointer;"
+           title="Shop Grace in Every Drape">
       </div>
 
-      <!-- Slide 3: Chic Co-Ord Sets -->
-      <div class="snitch-slide snitch-slide-hero4" data-href="/collections/co-ord-sets" onclick="handleHeroSlideClick(this, event)" data-bg-desktop="{{ 'banner_chic_yellow_coord.jpg' | asset_url }}" data-bg-mobile="{{ 'banner_chic_yellow_coord_mob.jpg' | asset_url }}" style="cursor: pointer;" title="Shop Chic Co-Ord Collection">
+      <!-- Slide 3: Everyday Dresses -->
+      <div class="snitch-slide snitch-slide-hero3"
+           data-href="/collections/dresses"
+           data-cta-note="NEW COLLECTION &bull; EFFORTLESS EVERYDAY DRESSES"
+           data-cta-label="SHOP DRESSES"
+           data-cta-url="/collections/dresses"
+           onclick="handleHeroSlideClick(this, event)"
+           data-bg-desktop="{{ 'banner_everyday_dresses.jpg' | asset_url }}"
+           data-bg-mobile="{{ 'banner_everyday_dresses_mob.jpg' | asset_url }}"
+           style="cursor: pointer;"
+           title="Shop Everyday Dresses Collection">
+      </div>
+
+      <!-- Slide 4: Chic Co-Ord Sets -->
+      <div class="snitch-slide snitch-slide-hero4"
+           data-href="/collections/co-ord-sets"
+           data-cta-note="CHIC CO-ORD SETS &bull; MOHALI ATELIER"
+           data-cta-label="SHOP CO-ORD SETS"
+           data-cta-url="/collections/co-ord-sets"
+           onclick="handleHeroSlideClick(this, event)"
+           data-bg-desktop="{{ 'banner_chic_yellow_coord.jpg' | asset_url }}"
+           data-bg-mobile="{{ 'banner_chic_yellow_coord_mob.jpg' | asset_url }}"
+           style="cursor: pointer;"
+           title="Shop Chic Co-Ord Collection">
       </div>
 
     </div>
@@ -201,9 +267,9 @@
 
   <!-- High-Contrast Docked HTML CTA Strip Directly Below Hero Artwork (Zero Image Occlusion) -->
   <div class="hero-bottom-cta-bar is-classic">
-    <span class="hero-cta-promo-note">LIMITED BATCH COUTURE &bull; PURE BREATHABLE SILKS</span>
-    <a href="{{ section.settings.bf_cta_url | default: '/collections/all' }}" class="hero-cta-pill">
-      <span>{{ section.settings.bf_cta_label | default: 'SHOP COLLECTION' }}</span>
+    <span class="hero-cta-promo-note" id="heroBottomCtaNote">BESPOKE ATELIER &bull; HANDCRAFTED IN MOHALI FROM SCRATCH</span>
+    <a href="/pages/bespoke" class="hero-cta-pill" id="heroBottomCtaLink">
+      <span id="heroBottomCtaLabel">EXPLORE CUSTOM DESIGNS</span>
       <span aria-hidden="true">&rarr;</span>
     </a>
   </div>
@@ -251,6 +317,22 @@
           track.style.transition = 'none';
         }
         track.style.transform = 'translate3d(-' + (window.currentSlide * stepPct) + '%, 0, 0)';
+        var slides = track.querySelectorAll('.snitch-slide');
+        var activeSlide = slides[window.currentSlide];
+        slides.forEach(function(s, idx) {
+          s.classList.toggle('active', idx === window.currentSlide);
+        });
+        if (activeSlide) {
+          var ctaNote = document.getElementById('heroBottomCtaNote');
+          var ctaLabel = document.getElementById('heroBottomCtaLabel');
+          var ctaLink = document.getElementById('heroBottomCtaLink');
+          var noteAttr = activeSlide.getAttribute('data-cta-note');
+          var labelAttr = activeSlide.getAttribute('data-cta-label');
+          var urlAttr = activeSlide.getAttribute('data-cta-url');
+          if (ctaNote && noteAttr) ctaNote.innerHTML = noteAttr;
+          if (ctaLabel && labelAttr) ctaLabel.textContent = labelAttr;
+          if (ctaLink && urlAttr) ctaLink.setAttribute('href', urlAttr);
+        }
       }
       if (dotsContainer) {
         var dots = dotsContainer.querySelectorAll('.slider-dot');
@@ -471,15 +553,25 @@
   "name": "Snitch Luxury Carousel",
   "settings": [
     {
+      "type": "image_picker",
+      "id": "slide_1_desktop_image",
+      "label": "Slide 1 Desktop Banner (16:9)"
+    },
+    {
+      "type": "image_picker",
+      "id": "slide_1_mobile_image",
+      "label": "Slide 1 Mobile Banner (3:4)"
+    },
+    {
       "type": "text",
       "id": "bf_cta_label",
-      "label": "Slide 1 CTA Button Text",
+      "label": "Collection CTA Button Text",
       "default": "SHOP COLLECTION"
     },
     {
       "type": "url",
       "id": "bf_cta_url",
-      "label": "Slide 1 CTA Link"
+      "label": "Collection CTA Link"
     },
     {
       "type": "text",
