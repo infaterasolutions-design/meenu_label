@@ -13,170 +13,6 @@
   {%- assign poster_src = 'campaign_sukhna.jpg' | asset_url -%}
 {%- endif -%}
 
-<section id="bespoke-atelier" class="bespoke-ed-section" aria-labelledby="bespoke-ed-heading-{{ section.id }}">
-  <div class="bespoke-ed-header">
-    <span class="bespoke-ed-eyebrow">{{ section.settings.eyebrow }}</span>
-    <h2 class="bespoke-ed-title" id="bespoke-ed-heading-{{ section.id }}">
-      {{ section.settings.heading_main }}
-      {% if section.settings.heading_accent != blank %}
-        <span class="bespoke-ed-accent">{{ section.settings.heading_accent }}</span>
-      {% endif %}
-    </h2>
-    {% if section.settings.subheading != blank %}
-      <p class="bespoke-ed-sub">{{ section.settings.subheading }}</p>
-    {% endif %}
-  </div>
-
-  <div class="bespoke-ed-card">
-    <!-- Left Column: Spoken Explainer Video Player (4:5 vertical frame) -->
-    <div class="bespoke-ed-media-col">
-      <div class="bespoke-ed-video-frame" data-bespoke-player="{{ section.id }}">
-        {% if section.settings.explainer_video != blank %}
-          <video
-            class="bespoke-ed-video"
-            autoplay
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            poster="{{ poster_src }}"
-            aria-label="{{ section.settings.video_alt | default: 'Meenu Label Bespoke Atelier Walkthrough from Mohali & Chandigarh' | escape }}">
-            {% for source in section.settings.explainer_video.sources %}
-              <source src="{{ source.url }}" type="{{ source.mime_type }}">
-            {% endfor %}
-            {% if section.settings.subtitle_vtt_url != blank %}
-              <track
-                kind="subtitles"
-                srclang="en"
-                label="English"
-                src="{{ section.settings.subtitle_vtt_url }}"
-                default>
-            {% endif %}
-          </video>
-        {% else %}
-          <img
-            src="{{ poster_src }}"
-            alt="{{ section.settings.video_alt | default: 'Meenu Label Mohali & Chandigarh Atelier wooden adda embroidery' | escape }}"
-            class="bespoke-ed-fallback-img"
-            loading="lazy"
-            width="900"
-            height="1125">
-        {% endif %}
-
-        {% if section.settings.explainer_video != blank %}
-          <button
-            type="button"
-            class="bespoke-ed-sound-pill"
-            data-bespoke-sound-btn
-            aria-label="Tap to hear the bespoke process with sound from start">
-            <span class="bespoke-ed-sound-icon" aria-hidden="true">&#128266;</span>
-            <span>{{ section.settings.sound_pill_text | default: 'TAP TO HEAR THE PROCESS (WITH SOUND)' }}</span>
-          </button>
-        {% else %}
-          <a
-            href="/pages/bespoke#adda-reels"
-            class="bespoke-ed-sound-pill"
-            aria-label="Watch live Mohali adda karigar reels">
-            <span class="bespoke-ed-sound-icon" aria-hidden="true">&#9654;</span>
-            <span>WATCH MOHALI ADDA WALKTHROUGH</span>
-          </a>
-        {% endif %}
-      </div>
-    </div>
-
-    <!-- Right Column: Story, 3 Takeaways, Mini Adda Strip & CTAs -->
-    <div class="bespoke-ed-content-col">
-      <div class="bespoke-ed-story-kicker">
-        <span class="bespoke-ed-dot" aria-hidden="true"></span>
-        <span>MOHALI &amp; CHANDIGARH ATELIER &bull; BY PRIVATE COMMISSION</span>
-      </div>
-
-      {% if section.settings.intro_copy != blank %}
-        <p class="bespoke-ed-intro">{{ section.settings.intro_copy }}</p>
-      {% endif %}
-
-      <ol class="bespoke-ed-takeaways">
-        <li class="bespoke-ed-takeaway">
-          <span class="bespoke-ed-num">01.</span>
-          <div class="bespoke-ed-takeaway-body">
-            <strong>{{ section.settings.takeaway_1_title }}</strong>
-            {% if section.settings.takeaway_1_desc != blank %}
-              <span>{{ section.settings.takeaway_1_desc }}</span>
-            {% endif %}
-          </div>
-        </li>
-        <li class="bespoke-ed-takeaway">
-          <span class="bespoke-ed-num">02.</span>
-          <div class="bespoke-ed-takeaway-body">
-            <strong>{{ section.settings.takeaway_2_title }}</strong>
-            {% if section.settings.takeaway_2_desc != blank %}
-              <span>{{ section.settings.takeaway_2_desc }}</span>
-            {% endif %}
-          </div>
-        </li>
-        <li class="bespoke-ed-takeaway">
-          <span class="bespoke-ed-num">03.</span>
-          <div class="bespoke-ed-takeaway-body">
-            <strong>{{ section.settings.takeaway_3_title }}</strong>
-            {% if section.settings.takeaway_3_desc != blank %}
-              <span>{{ section.settings.takeaway_3_desc }}</span>
-            {% endif %}
-          </div>
-        </li>
-      </ol>
-
-      <!-- Mini Live Karigar Adda Strip (9:16 thumbs linking directly to /pages/bespoke#adda-reels) -->
-      <div class="bespoke-ed-mini-block">
-        <div class="bespoke-ed-mini-head">
-          <span>INSIDE THE MOHALI &amp; CHANDIGARH ADDA</span>
-          <a href="/pages/bespoke#adda-reels" class="bespoke-ed-mini-link">View All Live Reels &rarr;</a>
-        </div>
-        <div class="bespoke-ed-mini-strip">
-          {%- assign fallback_assets = 'craft_chanderi.jpg,campaign_balcony.jpg,craft_organza.jpg,campaign_cafe.jpg' | split: ',' -%}
-          {%- assign fallback_labels = 'Zardozi & Dabka,Resham Floral,Cut-Work Jaali,Ghera Borders' | split: ',' -%}
-          {%- if section.blocks.size > 0 -%}
-            {%- for block in section.blocks limit: 4 -%}
-              {%- assign idx = forloop.index0 -%}
-              {%- assign mini_img = fallback_assets[idx] | asset_url -%}
-              {%- if block.settings.thumb_image != blank -%}
-                {%- assign mini_img = block.settings.thumb_image | image_url: width: 360 -%}
-              {%- endif -%}
-              <a href="/pages/bespoke#adda-reels" class="bespoke-ed-mini-thumb" title="{{ block.settings.label | default: fallback_labels[idx] | escape }}" {{ block.shopify_attributes }}>
-                <img src="{{ mini_img }}" alt="{{ block.settings.label | default: fallback_labels[idx] | escape }}" loading="lazy" width="180" height="320">
-                <span class="bespoke-ed-mini-play" aria-hidden="true">&#9654;</span>
-                <span class="bespoke-ed-mini-cap">{{ block.settings.label | default: fallback_labels[idx] }}</span>
-              </a>
-            {%- endfor -%}
-          {%- else -%}
-            {%- for idx in (0..3) -%}
-              {%- assign mini_img = fallback_assets[idx] | asset_url -%}
-              <a href="/pages/bespoke#adda-reels" class="bespoke-ed-mini-thumb" title="{{ fallback_labels[idx] | escape }}">
-                <img src="{{ mini_img }}" alt="{{ fallback_labels[idx] | escape }}" loading="lazy" width="180" height="320">
-                <span class="bespoke-ed-mini-play" aria-hidden="true">&#9654;</span>
-                <span class="bespoke-ed-mini-cap">{{ fallback_labels[idx] }}</span>
-              </a>
-            {%- endfor -%}
-          {%- endif -%}
-        </div>
-      </div>
-
-      <!-- Dual Action Buttons -->
-      <div class="bespoke-ed-cta-row">
-        <a href="/pages/bespoke" class="bespoke-ed-btn-primary">
-          {{ section.settings.primary_cta_label | default: 'EXPLORE BESPOKE ATELIER & LIVE REELS' }} &rarr;
-        </a>
-        <a
-          href="https://wa.me/{{ wa_digits }}?text={{ 'Hello Meenu Label Mohali & Chandigarh Atelier! I would like to discuss a custom bespoke commission.' | url_encode }}"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="bespoke-ed-btn-secondary">
-          {{ section.settings.secondary_cta_label | default: 'CONSULT ON WHATSAPP' }}
-        </a>
-      </div>
-    </div>
-  </div>
-</section>
-
 <style>
   .bespoke-ed-section {
     max-width: 1440px;
@@ -569,6 +405,171 @@
     }
   }
 </style>
+
+
+<section id="bespoke-atelier" class="bespoke-ed-section" aria-labelledby="bespoke-ed-heading-{{ section.id }}">
+  <div class="bespoke-ed-header">
+    <span class="bespoke-ed-eyebrow">{{ section.settings.eyebrow }}</span>
+    <h2 class="bespoke-ed-title" id="bespoke-ed-heading-{{ section.id }}">
+      {{ section.settings.heading_main }}
+      {% if section.settings.heading_accent != blank %}
+        <span class="bespoke-ed-accent">{{ section.settings.heading_accent }}</span>
+      {% endif %}
+    </h2>
+    {% if section.settings.subheading != blank %}
+      <p class="bespoke-ed-sub">{{ section.settings.subheading }}</p>
+    {% endif %}
+  </div>
+
+  <div class="bespoke-ed-card">
+    <!-- Left Column: Spoken Explainer Video Player (4:5 vertical frame) -->
+    <div class="bespoke-ed-media-col">
+      <div class="bespoke-ed-video-frame" data-bespoke-player="{{ section.id }}">
+        {% if section.settings.explainer_video != blank %}
+          <video
+            class="bespoke-ed-video"
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster="{{ poster_src }}"
+            aria-label="{{ section.settings.video_alt | default: 'Meenu Label Bespoke Atelier Walkthrough from Mohali & Chandigarh' | escape }}">
+            {% for source in section.settings.explainer_video.sources %}
+              <source src="{{ source.url }}" type="{{ source.mime_type }}">
+            {% endfor %}
+            {% if section.settings.subtitle_vtt_url != blank %}
+              <track
+                kind="subtitles"
+                srclang="en"
+                label="English"
+                src="{{ section.settings.subtitle_vtt_url }}"
+                default>
+            {% endif %}
+          </video>
+        {% else %}
+          <img
+            src="{{ poster_src }}"
+            alt="{{ section.settings.video_alt | default: 'Meenu Label Mohali & Chandigarh Atelier wooden adda embroidery' | escape }}"
+            class="bespoke-ed-fallback-img"
+            loading="lazy"
+            width="900"
+            height="1125">
+        {% endif %}
+
+        {% if section.settings.explainer_video != blank %}
+          <button
+            type="button"
+            class="bespoke-ed-sound-pill"
+            data-bespoke-sound-btn
+            aria-label="Tap to hear the bespoke process with sound from start">
+            <span class="bespoke-ed-sound-icon" aria-hidden="true">&#128266;</span>
+            <span>{{ section.settings.sound_pill_text | default: 'TAP TO HEAR THE PROCESS (WITH SOUND)' }}</span>
+          </button>
+        {% else %}
+          <a
+            href="/pages/bespoke#adda-reels"
+            class="bespoke-ed-sound-pill"
+            aria-label="Watch live Mohali adda karigar reels">
+            <span class="bespoke-ed-sound-icon" aria-hidden="true">&#9654;</span>
+            <span>WATCH MOHALI ADDA WALKTHROUGH</span>
+          </a>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right Column: Story, 3 Takeaways, Mini Adda Strip & CTAs -->
+    <div class="bespoke-ed-content-col">
+      <div class="bespoke-ed-story-kicker">
+        <span class="bespoke-ed-dot" aria-hidden="true"></span>
+        <span>MOHALI &amp; CHANDIGARH ATELIER &bull; BY PRIVATE COMMISSION</span>
+      </div>
+
+      {% if section.settings.intro_copy != blank %}
+        <p class="bespoke-ed-intro">{{ section.settings.intro_copy }}</p>
+      {% endif %}
+
+      <ol class="bespoke-ed-takeaways">
+        <li class="bespoke-ed-takeaway">
+          <span class="bespoke-ed-num">01.</span>
+          <div class="bespoke-ed-takeaway-body">
+            <strong>{{ section.settings.takeaway_1_title }}</strong>
+            {% if section.settings.takeaway_1_desc != blank %}
+              <span>{{ section.settings.takeaway_1_desc }}</span>
+            {% endif %}
+          </div>
+        </li>
+        <li class="bespoke-ed-takeaway">
+          <span class="bespoke-ed-num">02.</span>
+          <div class="bespoke-ed-takeaway-body">
+            <strong>{{ section.settings.takeaway_2_title }}</strong>
+            {% if section.settings.takeaway_2_desc != blank %}
+              <span>{{ section.settings.takeaway_2_desc }}</span>
+            {% endif %}
+          </div>
+        </li>
+        <li class="bespoke-ed-takeaway">
+          <span class="bespoke-ed-num">03.</span>
+          <div class="bespoke-ed-takeaway-body">
+            <strong>{{ section.settings.takeaway_3_title }}</strong>
+            {% if section.settings.takeaway_3_desc != blank %}
+              <span>{{ section.settings.takeaway_3_desc }}</span>
+            {% endif %}
+          </div>
+        </li>
+      </ol>
+
+      <!-- Mini Live Karigar Adda Strip (9:16 thumbs linking directly to /pages/bespoke#adda-reels) -->
+      <div class="bespoke-ed-mini-block">
+        <div class="bespoke-ed-mini-head">
+          <span>INSIDE THE MOHALI &amp; CHANDIGARH ADDA</span>
+          <a href="/pages/bespoke#adda-reels" class="bespoke-ed-mini-link">View All Live Reels &rarr;</a>
+        </div>
+        <div class="bespoke-ed-mini-strip">
+          {%- assign fallback_assets = 'craft_chanderi.jpg,campaign_balcony.jpg,craft_organza.jpg,campaign_cafe.jpg' | split: ',' -%}
+          {%- assign fallback_labels = 'Zardozi & Dabka,Resham Floral,Cut-Work Jaali,Ghera Borders' | split: ',' -%}
+          {%- if section.blocks.size > 0 -%}
+            {%- for block in section.blocks limit: 4 -%}
+              {%- assign idx = forloop.index0 -%}
+              {%- assign mini_img = fallback_assets[idx] | asset_url -%}
+              {%- if block.settings.thumb_image != blank -%}
+                {%- assign mini_img = block.settings.thumb_image | image_url: width: 360 -%}
+              {%- endif -%}
+              <a href="/pages/bespoke#adda-reels" class="bespoke-ed-mini-thumb" title="{{ block.settings.label | default: fallback_labels[idx] | escape }}" {{ block.shopify_attributes }}>
+                <img src="{{ mini_img }}" alt="{{ block.settings.label | default: fallback_labels[idx] | escape }}" loading="lazy" width="180" height="320">
+                <span class="bespoke-ed-mini-play" aria-hidden="true">&#9654;</span>
+                <span class="bespoke-ed-mini-cap">{{ block.settings.label | default: fallback_labels[idx] }}</span>
+              </a>
+            {%- endfor -%}
+          {%- else -%}
+            {%- for idx in (0..3) -%}
+              {%- assign mini_img = fallback_assets[idx] | asset_url -%}
+              <a href="/pages/bespoke#adda-reels" class="bespoke-ed-mini-thumb" title="{{ fallback_labels[idx] | escape }}">
+                <img src="{{ mini_img }}" alt="{{ fallback_labels[idx] | escape }}" loading="lazy" width="180" height="320">
+                <span class="bespoke-ed-mini-play" aria-hidden="true">&#9654;</span>
+                <span class="bespoke-ed-mini-cap">{{ fallback_labels[idx] }}</span>
+              </a>
+            {%- endfor -%}
+          {%- endif -%}
+        </div>
+      </div>
+
+      <!-- Dual Action Buttons -->
+      <div class="bespoke-ed-cta-row">
+        <a href="/pages/bespoke" class="bespoke-ed-btn-primary">
+          {{ section.settings.primary_cta_label | default: 'EXPLORE BESPOKE ATELIER & LIVE REELS' }} &rarr;
+        </a>
+        <a
+          href="https://wa.me/{{ wa_digits }}?text={{ 'Hello Meenu Label Mohali & Chandigarh Atelier! I would like to discuss a custom bespoke commission.' | url_encode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="bespoke-ed-btn-secondary">
+          {{ section.settings.secondary_cta_label | default: 'CONSULT ON WHATSAPP' }}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
 
 <script>
   (function () {

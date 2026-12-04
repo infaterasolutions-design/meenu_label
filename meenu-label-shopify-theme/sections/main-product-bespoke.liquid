@@ -1,208 +1,6 @@
 {%- assign raw_wa = section.settings.whatsapp_number | default: settings.whatsapp_number | default: '918511616133' -%}
 {%- assign wa_digits = raw_wa | remove: '+' | remove: ' ' | remove: '-' | remove: '(' | remove: ')' -%}
 
-<div class="pdp-section bespoke-pdp-section">
-  <!-- Breadcrumb -->
-  <div class="pdp-top-bar">
-    <div class="pdp-breadcrumb">
-      <a href="/">HOME</a> &nbsp;/&nbsp;
-      <a href="/pages/bespoke">BESPOKE ATELIER</a> &nbsp;/&nbsp;
-      <span style="color:var(--text-main); font-weight:700;">{{ product.title | upcase }}</span>
-    </div>
-  </div>
-
-  <div class="pdp-grid">
-    <!-- Left: Bespoke 2-Image Gallery + Thumbnails -->
-    <div class="pdp-gallery-col">
-      <div class="pdp-main-image-wrap" id="bespokeMainImageWrap">
-        <button type="button"
-                class="pdp-img-back-btn"
-                id="bespokeSmartBackBtn"
-                onclick="handleBespokePdpBack()"
-                data-fallback-url="/pages/bespoke"
-                title="Back to Bespoke Atelier"
-                aria-label="Back to Bespoke Atelier">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
-            <line x1="19" y1="12" x2="5" y2="12"></line>
-            <polyline points="12 19 5 12 12 5"></polyline>
-          </svg>
-        </button>
-
-        <div class="bespoke-gallery-badges">
-          <span class="bespoke-badge-pill" id="bespokeStageBadge">1. REAL DESIGN ON FABRIC</span>
-          {% if product.images.size > 1 %}
-            <span class="bespoke-badge-pill bespoke-badge-dark" id="bespokeCounterPill">1 / {{ product.images.size }}</span>
-          {% else %}
-            <span class="bespoke-badge-pill bespoke-badge-dark">CUSTOM TO ORDER</span>
-          {% endif %}
-        </div>
-
-        <button type="button" class="pdp-wishlist-toggle" id="pdpWishlistBtn"
-                data-wishlist-id="{{ product.id }}"
-                data-wishlist-title="{{ product.title | escape }}"
-                data-wishlist-price="{% if product.price > 0 %}Starting from {{ product.price | money_without_trailing_zeros | escape }}{% else %}Custom Quote{% endif %}"
-                data-wishlist-image="{{ product.featured_image | default: product.images.first | image_url: width: 300 }}"
-                data-wishlist-url="{{ product.url }}"
-                onclick="toggleWishlist(this)"
-                title="Save to Wishlist"
-                aria-label="Save to Wishlist">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
-            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
-          </svg>
-        </button>
-
-        {% if product.images.size > 0 %}
-          <div class="pdp-slider-track" id="bespokeSliderTrack">
-            {% for image in product.images %}
-              <div class="pdp-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.index0 }}">
-                <img {% if forloop.first %}id="bespokeMainImg"{% endif %}
-                     src="{{ image | image_url: width: 900, format: 'webp' }}"
-                     alt="{{ image.alt | default: product.title | escape }}"
-                     class="pdp-main-image"
-                     loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-                     decoding="async"
-                     {% if forloop.first %}fetchpriority="high"{% endif %}
-                     onclick="openBespokeLightbox('{{ image | image_url: width: 1400 }}')"
-                     title="Click to inspect embroidery detail">
-              </div>
-            {% endfor %}
-          </div>
-        {% else %}
-          <div class="bespoke-empty-gallery">
-            <span style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:#141210;">{{ product.title }}</span>
-            <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.12em;">Hand-Embroidered Bespoke Archive</span>
-          </div>
-        {% endif %}
-      </div>
-
-      {% if product.images.size > 1 %}
-        <div class="pdp-thumbnails-rail bespoke-thumbs-rail" id="bespokePdpThumbs">
-          {% for image in product.images %}
-            <button type="button"
-                    class="pdp-thumb-item bespoke-thumb-item {% if forloop.first %}active{% endif %}"
-                    data-index="{{ forloop.index0 }}"
-                    onclick="selectBespokeGallerySlide({{ forloop.index0 }})"
-                    aria-label="View {% if forloop.first %}Real Design on Fabric{% else %}Stitched Visualization {{ forloop.index }}{% endif %}">
-              <img src="{{ image | image_url: width: 140, height: 180, crop: 'center', format: 'webp' }}"
-                   alt="{{ image.alt | default: product.title | escape }}"
-                   loading="lazy"
-                   width="140"
-                   height="180">
-              <span class="bespoke-thumb-cap">
-                {% if forloop.first %}1. Real Fabric{% else %}{{ forloop.index }}. Stitched Look{% endif %}
-              </span>
-            </button>
-          {% endfor %}
-        </div>
-      {% endif %}
-    </div>
-
-    <!-- Right: Bespoke Design Info, Clarity Note & Custom Commission Selectors -->
-    <div class="pdp-info-col">
-      <div class="pdp-tag-row">
-        <span class="pdp-collection-tag">MEENU LABEL BESPOKE &bull; HAND-EMBROIDERED DESIGN ARCHIVE</span>
-      </div>
-
-      <h1 class="pdp-title" id="bespokePdpTitle">{{ product.title }}</h1>
-
-      <div class="bespoke-pdp-price-card">
-        <div class="bespoke-pdp-price">
-          {% if product.price > 0 %}
-            Starting from {{ product.price | money_without_trailing_zeros }}
-          {% else %}
-            Custom Quote on Consultation
-          {% endif %}
-        </div>
-        <div class="bespoke-pdp-timeline">
-          Made to Order &bull; 12&ndash;18 Days Hand-Crafting &bull; Mohali &amp; Chandigarh Atelier
-        </div>
-      </div>
-
-      <!-- 2-Image Clarity System Note -->
-      <div class="bespoke-clarity-note" role="note">
-        <strong>2-Image Atelier Preview:</strong> Photo 1 shows our real hand-embroidery on unstitched fabric &bull; Photo 2 is an AI visualization showing how this pattern looks once crafted into a Lehenga or Suit. We can customize this design&mdash;or create your own design&mdash;into any outfit.
-      </div>
-
-      <!-- Selector 1: Outfit Type -->
-      <div class="bespoke-selector-block">
-        <div class="bespoke-selector-label">1. Choose What We Craft For You</div>
-        <div class="bespoke-pill-grid" id="bespokeOutfitPills">
-          <button type="button" class="bespoke-choice-pill is-selected" data-value="Bridal / Festive Lehenga" onclick="selectBespokeOutfit(this)">Bridal / Festive Lehenga</button>
-          <button type="button" class="bespoke-choice-pill" data-value="Custom Suit / Anarkali" onclick="selectBespokeOutfit(this)">Custom Suit / Anarkali</button>
-          <button type="button" class="bespoke-choice-pill" data-value="Designer Heavy Blouse" onclick="selectBespokeOutfit(this)">Designer Heavy Blouse</button>
-          <button type="button" class="bespoke-choice-pill" data-value="Heavy Dupatta" onclick="selectBespokeOutfit(this)">Heavy Dupatta</button>
-        </div>
-      </div>
-
-      <!-- Selector 2: Fit & Shade Preferences -->
-      <div class="bespoke-selector-block">
-        <div class="bespoke-selector-label">2. Fit &amp; Shade Preference <span class="bespoke-selector-hint">(Select one or more)</span></div>
-        <div class="bespoke-pill-grid" id="bespokePrefPills">
-          <button type="button" class="bespoke-choice-pill is-selected" data-value="Custom Size (XS-5XL)" onclick="toggleBespokePref(this)">Custom Size (XS&ndash;5XL)</button>
-          <button type="button" class="bespoke-choice-pill" data-value="Custom Colour Dyeing" onclick="toggleBespokePref(this)">Custom Colour Dyeing</button>
-          <button type="button" class="bespoke-choice-pill" data-value="Match My Reference Photo" onclick="toggleBespokePref(this)">Match My Reference Photo</button>
-        </div>
-      </div>
-
-      <!-- Primary Bespoke WhatsApp Commission CTA -->
-      <div class="bespoke-pdp-actions">
-        <a id="bespokeCommissionWaBtn"
-           href="https://wa.me/{{ wa_digits }}?text={{ 'Hi Meenu Label Bespoke Atelier! I would like to commission "' | append: product.title | append: '" as a Bridal / Festive Lehenga (Preference: Custom Size XS-5XL). Please share customization details and final quote.' | url_encode }}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="bespoke-commission-btn">
-          COMMISSION THIS DESIGN ON WHATSAPP &rarr;
-        </a>
-      </div>
-
-      <!-- Secondary Custom Reference Card -->
-      <div class="bespoke-own-design-card">
-        <div class="bespoke-own-eyebrow">BESPOKE COMMISSION FROM YOUR PHOTO</div>
-        <h3 class="bespoke-own-heading">Have Your Own Design or Photo You Want Us to Make?</h3>
-        <p class="bespoke-own-copy">Share your sketch, colour inspiration, or bridal lehenga/suit photo and our Mohali karigars will dye and hand-craft it from scratch.</p>
-        <a href="https://wa.me/{{ wa_digits }}?text={{ 'Hi Meenu Label Atelier! I have my own design/reference photo that I would like you to make, inspired by "' | append: product.title | append: '".' | url_encode }}"
-           target="_blank"
-           rel="noopener noreferrer"
-           class="bespoke-own-link">
-          SHARE YOUR REFERENCE PHOTO ON WHATSAPP &rarr;
-        </a>
-      </div>
-
-      <!-- Accordions: Design Details & Atelier Process -->
-      <div class="pdp-accordions" style="margin-top: 8px;">
-        {% if product.description != blank %}
-          <div class="pdp-accordion-item open">
-            <div class="pdp-accordion-header" onclick="toggleBespokeAccordion(this)">
-              <span>Embroidery Details &amp; Fabric Notes</span>
-              <span class="pdp-accordion-icon">&minus;</span>
-            </div>
-            <div class="pdp-accordion-content" style="display:block;">
-              {{ product.description }}
-            </div>
-          </div>
-        {% endif %}
-        <div class="pdp-accordion-item {% if product.description == blank %}open{% endif %}">
-          <div class="pdp-accordion-header" onclick="toggleBespokeAccordion(this)">
-            <span>How Bespoke Commission Works (Mohali Atelier)</span>
-            <span class="pdp-accordion-icon">{% if product.description == blank %}&minus;{% else %}&plus;{% endif %}</span>
-          </div>
-          <div class="pdp-accordion-content" {% if product.description == blank %}style="display:block;"{% endif %}>
-            1. Confirm your outfit silhouette (Lehenga, Suit, Anarkali, Blouse, or Dupatta) and custom shade with our senior stylist.<br>
-            2. Approve live daylight fabric &amp; silk thread dye swatches via WhatsApp video before embroidery begins.<br>
-            3. Follow karigar wooden adda progress clips over 12&ndash;18 days until doorstep express dispatch.
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
-<!-- Lightbox Zoom Modal -->
-<div id="bespokeLightboxModal" class="shopify-lightbox-modal" onclick="closeBespokeLightbox()">
-  <button type="button" class="shopify-lightbox-close" onclick="closeBespokeLightbox()" aria-label="Close high-resolution zoom">&times;</button>
-  <img id="bespokeLightboxImg" src="" alt="{{ product.title | escape }}" onclick="event.stopPropagation()">
-</div>
-
 <style>
   .bespoke-pdp-section {
     max-width: 1280px;
@@ -596,6 +394,209 @@
     }
   }
 </style>
+
+
+<div class="pdp-section bespoke-pdp-section">
+  <!-- Breadcrumb -->
+  <div class="pdp-top-bar">
+    <div class="pdp-breadcrumb">
+      <a href="/">HOME</a> &nbsp;/&nbsp;
+      <a href="/pages/bespoke">BESPOKE ATELIER</a> &nbsp;/&nbsp;
+      <span style="color:var(--text-main); font-weight:700;">{{ product.title | upcase }}</span>
+    </div>
+  </div>
+
+  <div class="pdp-grid">
+    <!-- Left: Bespoke 2-Image Gallery + Thumbnails -->
+    <div class="pdp-gallery-col">
+      <div class="pdp-main-image-wrap" id="bespokeMainImageWrap">
+        <button type="button"
+                class="pdp-img-back-btn"
+                id="bespokeSmartBackBtn"
+                onclick="handleBespokePdpBack()"
+                data-fallback-url="/pages/bespoke"
+                title="Back to Bespoke Atelier"
+                aria-label="Back to Bespoke Atelier">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+        </button>
+
+        <div class="bespoke-gallery-badges">
+          <span class="bespoke-badge-pill" id="bespokeStageBadge">1. REAL DESIGN ON FABRIC</span>
+          {% if product.images.size > 1 %}
+            <span class="bespoke-badge-pill bespoke-badge-dark" id="bespokeCounterPill">1 / {{ product.images.size }}</span>
+          {% else %}
+            <span class="bespoke-badge-pill bespoke-badge-dark">CUSTOM TO ORDER</span>
+          {% endif %}
+        </div>
+
+        <button type="button" class="pdp-wishlist-toggle" id="pdpWishlistBtn"
+                data-wishlist-id="{{ product.id }}"
+                data-wishlist-title="{{ product.title | escape }}"
+                data-wishlist-price="{% if product.price > 0 %}Starting from {{ product.price | money_without_trailing_zeros | escape }}{% else %}Custom Quote{% endif %}"
+                data-wishlist-image="{{ product.featured_image | default: product.images.first | image_url: width: 300 }}"
+                data-wishlist-url="{{ product.url }}"
+                onclick="toggleWishlist(this)"
+                title="Save to Wishlist"
+                aria-label="Save to Wishlist">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="pointer-events:none;">
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+        </button>
+
+        {% if product.images.size > 0 %}
+          <div class="pdp-slider-track" id="bespokeSliderTrack">
+            {% for image in product.images %}
+              <div class="pdp-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.index0 }}">
+                <img {% if forloop.first %}id="bespokeMainImg"{% endif %}
+                     src="{{ image | image_url: width: 900, format: 'webp' }}"
+                     alt="{{ image.alt | default: product.title | escape }}"
+                     class="pdp-main-image"
+                     loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                     decoding="async"
+                     {% if forloop.first %}fetchpriority="high"{% endif %}
+                     onclick="openBespokeLightbox('{{ image | image_url: width: 1400 }}')"
+                     title="Click to inspect embroidery detail">
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="bespoke-empty-gallery">
+            <span style="font-family:'Cormorant Garamond',serif; font-size:22px; font-weight:600; color:#141210;">{{ product.title }}</span>
+            <span style="font-size:11px; text-transform:uppercase; letter-spacing:0.12em;">Hand-Embroidered Bespoke Archive</span>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if product.images.size > 1 %}
+        <div class="pdp-thumbnails-rail bespoke-thumbs-rail" id="bespokePdpThumbs">
+          {% for image in product.images %}
+            <button type="button"
+                    class="pdp-thumb-item bespoke-thumb-item {% if forloop.first %}active{% endif %}"
+                    data-index="{{ forloop.index0 }}"
+                    onclick="selectBespokeGallerySlide({{ forloop.index0 }})"
+                    aria-label="View {% if forloop.first %}Real Design on Fabric{% else %}Stitched Visualization {{ forloop.index }}{% endif %}">
+              <img src="{{ image | image_url: width: 140, height: 180, crop: 'center', format: 'webp' }}"
+                   alt="{{ image.alt | default: product.title | escape }}"
+                   loading="lazy"
+                   width="140"
+                   height="180">
+              <span class="bespoke-thumb-cap">
+                {% if forloop.first %}1. Real Fabric{% else %}{{ forloop.index }}. Stitched Look{% endif %}
+              </span>
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Right: Bespoke Design Info, Clarity Note & Custom Commission Selectors -->
+    <div class="pdp-info-col">
+      <div class="pdp-tag-row">
+        <span class="pdp-collection-tag">MEENU LABEL BESPOKE &bull; HAND-EMBROIDERED DESIGN ARCHIVE</span>
+      </div>
+
+      <h1 class="pdp-title" id="bespokePdpTitle">{{ product.title }}</h1>
+
+      <div class="bespoke-pdp-price-card">
+        <div class="bespoke-pdp-price">
+          {% if product.price > 0 %}
+            Starting from {{ product.price | money_without_trailing_zeros }}
+          {% else %}
+            Custom Quote on Consultation
+          {% endif %}
+        </div>
+        <div class="bespoke-pdp-timeline">
+          Made to Order &bull; 12&ndash;18 Days Hand-Crafting &bull; Mohali &amp; Chandigarh Atelier
+        </div>
+      </div>
+
+      <!-- 2-Image Clarity System Note -->
+      <div class="bespoke-clarity-note" role="note">
+        <strong>2-Image Atelier Preview:</strong> Photo 1 shows our real hand-embroidery on unstitched fabric &bull; Photo 2 is an AI visualization showing how this pattern looks once crafted into a Lehenga or Suit. We can customize this design&mdash;or create your own design&mdash;into any outfit.
+      </div>
+
+      <!-- Selector 1: Outfit Type -->
+      <div class="bespoke-selector-block">
+        <div class="bespoke-selector-label">1. Choose What We Craft For You</div>
+        <div class="bespoke-pill-grid" id="bespokeOutfitPills">
+          <button type="button" class="bespoke-choice-pill is-selected" data-value="Bridal / Festive Lehenga" onclick="selectBespokeOutfit(this)">Bridal / Festive Lehenga</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Custom Suit / Anarkali" onclick="selectBespokeOutfit(this)">Custom Suit / Anarkali</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Designer Heavy Blouse" onclick="selectBespokeOutfit(this)">Designer Heavy Blouse</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Heavy Dupatta" onclick="selectBespokeOutfit(this)">Heavy Dupatta</button>
+        </div>
+      </div>
+
+      <!-- Selector 2: Fit & Shade Preferences -->
+      <div class="bespoke-selector-block">
+        <div class="bespoke-selector-label">2. Fit &amp; Shade Preference <span class="bespoke-selector-hint">(Select one or more)</span></div>
+        <div class="bespoke-pill-grid" id="bespokePrefPills">
+          <button type="button" class="bespoke-choice-pill is-selected" data-value="Custom Size (XS-5XL)" onclick="toggleBespokePref(this)">Custom Size (XS&ndash;5XL)</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Custom Colour Dyeing" onclick="toggleBespokePref(this)">Custom Colour Dyeing</button>
+          <button type="button" class="bespoke-choice-pill" data-value="Match My Reference Photo" onclick="toggleBespokePref(this)">Match My Reference Photo</button>
+        </div>
+      </div>
+
+      <!-- Primary Bespoke WhatsApp Commission CTA -->
+      <div class="bespoke-pdp-actions">
+        <a id="bespokeCommissionWaBtn"
+           href="https://wa.me/{{ wa_digits }}?text={{ 'Hi Meenu Label Bespoke Atelier! I would like to commission "' | append: product.title | append: '" as a Bridal / Festive Lehenga (Preference: Custom Size XS-5XL). Please share customization details and final quote.' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="bespoke-commission-btn">
+          COMMISSION THIS DESIGN ON WHATSAPP &rarr;
+        </a>
+      </div>
+
+      <!-- Secondary Custom Reference Card -->
+      <div class="bespoke-own-design-card">
+        <div class="bespoke-own-eyebrow">BESPOKE COMMISSION FROM YOUR PHOTO</div>
+        <h3 class="bespoke-own-heading">Have Your Own Design or Photo You Want Us to Make?</h3>
+        <p class="bespoke-own-copy">Share your sketch, colour inspiration, or bridal lehenga/suit photo and our Mohali karigars will dye and hand-craft it from scratch.</p>
+        <a href="https://wa.me/{{ wa_digits }}?text={{ 'Hi Meenu Label Atelier! I have my own design/reference photo that I would like you to make, inspired by "' | append: product.title | append: '".' | url_encode }}"
+           target="_blank"
+           rel="noopener noreferrer"
+           class="bespoke-own-link">
+          SHARE YOUR REFERENCE PHOTO ON WHATSAPP &rarr;
+        </a>
+      </div>
+
+      <!-- Accordions: Design Details & Atelier Process -->
+      <div class="pdp-accordions" style="margin-top: 8px;">
+        {% if product.description != blank %}
+          <div class="pdp-accordion-item open">
+            <div class="pdp-accordion-header" onclick="toggleBespokeAccordion(this)">
+              <span>Embroidery Details &amp; Fabric Notes</span>
+              <span class="pdp-accordion-icon">&minus;</span>
+            </div>
+            <div class="pdp-accordion-content" style="display:block;">
+              {{ product.description }}
+            </div>
+          </div>
+        {% endif %}
+        <div class="pdp-accordion-item {% if product.description == blank %}open{% endif %}">
+          <div class="pdp-accordion-header" onclick="toggleBespokeAccordion(this)">
+            <span>How Bespoke Commission Works (Mohali Atelier)</span>
+            <span class="pdp-accordion-icon">{% if product.description == blank %}&minus;{% else %}&plus;{% endif %}</span>
+          </div>
+          <div class="pdp-accordion-content" {% if product.description == blank %}style="display:block;"{% endif %}>
+            1. Confirm your outfit silhouette (Lehenga, Suit, Anarkali, Blouse, or Dupatta) and custom shade with our senior stylist.<br>
+            2. Approve live daylight fabric &amp; silk thread dye swatches via WhatsApp video before embroidery begins.<br>
+            3. Follow karigar wooden adda progress clips over 12&ndash;18 days until doorstep express dispatch.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Lightbox Zoom Modal -->
+<div id="bespokeLightboxModal" class="shopify-lightbox-modal" onclick="closeBespokeLightbox()">
+  <button type="button" class="shopify-lightbox-close" onclick="closeBespokeLightbox()" aria-label="Close high-resolution zoom">&times;</button>
+  <img id="bespokeLightboxImg" src="" alt="{{ product.title | escape }}" onclick="event.stopPropagation()">
+</div>
 
 <script>
   (function() {
