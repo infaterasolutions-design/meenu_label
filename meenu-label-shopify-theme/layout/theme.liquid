@@ -6,11 +6,71 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="theme-color" content="#FAF8F5">
     <link rel="canonical" href="{{ canonical_url }}">
-    
-    <title>{{ page_title }} &bull; {{ shop.name }}</title>
-    {% if page_description %}
-      <meta name="description" content="{{ page_description | escape }}">
-    {% endif %}
+
+    {%- capture seo_title -%}
+      {%- if template.name == 'index' -%}
+        {%- assign clean_page_title = page_title | strip -%}
+        {%- if clean_page_title == blank or clean_page_title == shop.name or clean_page_title == 'Meenu Label' -%}
+          Meenu Label &mdash; Luxury Indian Pret, Festive Suits &amp; Bespoke Couture
+        {%- else -%}
+          {{ clean_page_title | escape }}
+        {%- endif -%}
+      {%- elsif page_title contains shop.name or page_title contains 'Meenu Label' -%}
+        {{ page_title | escape }}
+      {%- else -%}
+        {{ page_title | escape }} &bull; {{ shop.name | escape }}
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- assign seo_title = seo_title | strip -%}
+
+    {%- assign seo_description = page_description | strip_html | strip_newlines | strip -%}
+    {%- if seo_description == blank -%}
+      {%- if template.name == 'index' -%}
+        {%- assign seo_description = "Explore Meenu Label's handcrafted Chanderi silk festive suits, co-ord sets, and Mohali Bespoke Atelier bridal lehengas. Free pan-India shipping & COD." -%}
+      {%- elsif template.name == 'page' and page.handle == 'bespoke' -%}
+        {%- assign seo_description = "Commission custom-dyed Chanderi silk suits and hand-embroidered wooden adda lehengas at Meenu Label's Mohali & Chandigarh Bespoke Atelier." -%}
+      {%- elsif template.name == 'collection' and collection != blank -%}
+        {%- assign seo_description = collection.title | append: " handcrafted by Meenu Label in Chandigarh & Mohali. Pure silk blends, artisan embroidery, 7-day size exchange & free pan-India shipping." -%}
+      {%- elsif template.name == 'product' and product != blank -%}
+        {%- assign seo_description = product.title | append: " handcrafted by Meenu Label. Explore pure fabrics, tailored silhouettes, COD & extra UPI savings with free pan-India delivery." -%}
+      {%- else -%}
+        {%- assign seo_description = "Meenu Label — Contemporary Indian ethnic wear, handcrafted festive suits, co-ord sets, and bespoke atelier commissions from Chandigarh & Mohali." -%}
+      {%- endif -%}
+    {%- endif -%}
+    {%- assign seo_description = seo_description | truncate: 160 -%}
+
+    <title>{{ seo_title }}</title>
+    <meta name="description" content="{{ seo_description | escape }}">
+
+    {%- assign og_image_url = '' -%}
+    {%- if template.name == 'product' and product.featured_image != blank -%}
+      {%- assign og_image_url = product.featured_image | image_url: width: 1200 -%}
+    {%- elsif template.name == 'collection' and collection.image != blank -%}
+      {%- assign og_image_url = collection.image | image_url: width: 1200 -%}
+    {%- else -%}
+      {%- assign og_image_url = 'banner_custom_couture.jpg' | asset_url -%}
+    {%- endif -%}
+    {%- if og_image_url != blank and og_image_url contains '//' -%}
+      {%- unless og_image_url contains 'http' -%}
+        {%- assign og_image_url = 'https:' | append: og_image_url -%}
+      {%- endunless -%}
+    {%- endif -%}
+
+    <meta property="og:site_name" content="{{ shop.name | escape }}">
+    <meta property="og:url" content="{{ canonical_url }}">
+    <meta property="og:title" content="{{ seo_title }}">
+    <meta property="og:type" content="{% if template.name == 'product' %}product{% else %}website{% endif %}">
+    <meta property="og:description" content="{{ seo_description | escape }}">
+    {%- if og_image_url != blank -%}
+      <meta property="og:image" content="{{ og_image_url }}">
+      <meta property="og:image:secure_url" content="{{ og_image_url }}">
+    {%- endif -%}
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ seo_title }}">
+    <meta name="twitter:description" content="{{ seo_description | escape }}">
+    {%- if og_image_url != blank -%}
+      <meta name="twitter:image" content="{{ og_image_url }}">
+    {%- endif -%}
 
     {%- if settings.favicon != blank -%}
       <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
