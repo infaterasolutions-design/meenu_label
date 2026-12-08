@@ -1,0 +1,340 @@
+{%- comment -%}
+  Meenu Label — Structured Data (JSON-LD) Schema Markup
+  Rendered once inside <head> via layout/theme.liquid
+{%- endcomment -%}
+
+{%- assign schema_logo_url = 'logo.png' | asset_url -%}
+{%- unless schema_logo_url contains 'http' -%}
+  {%- assign schema_logo_url = 'https:' | append: schema_logo_url -%}
+{%- endunless -%}
+{%- assign schema_year_next = 'now' | date: '%Y' | plus: 1 -%}
+{%- assign schema_price_valid_until = schema_year_next | append: '-12-31' -%}
+
+{%- if template.name == 'index' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": ["ClothingStore", "Organization"],
+  "@id": "https://meenulabel.com/#organization",
+  "name": "Meenu Label",
+  "url": "https://meenulabel.com",
+  "logo": {{ schema_logo_url | json }},
+  "image": {{ schema_logo_url | json }},
+  "telephone": "+91-85116-16133",
+  "priceRange": "₹₹–₹₹₹",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Mohali",
+    "addressRegion": "Punjab",
+    "addressCountry": "IN"
+  },
+  "areaServed": ["Mohali", "Chandigarh", "Punjab", "Delhi NCR", "India"],
+  "sameAs": [
+    "https://www.instagram.com/meenu_label/"
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": "https://meenulabel.com/#website",
+  "name": "Meenu Label",
+  "url": "https://meenulabel.com",
+  "publisher": {
+    "@id": "https://meenulabel.com/#organization"
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://meenulabel.com/search?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+{%- endif -%}
+
+{%- if template.name == 'product' and product != blank -%}
+  {%- assign schema_v = product.selected_or_first_available_variant -%}
+  {%- assign schema_price_num = schema_v.price | default: product.price | divided_by: 100.0 | round: 2 -%}
+  {%- assign schema_desc = product.description | strip_html | strip_newlines | strip -%}
+  {%- if schema_desc == blank -%}
+    {%- assign schema_desc = product.title | append: ' — handcrafted in Mohali Atelier by Meenu Label.' -%}
+  {%- endif -%}
+  {%- if template.suffix == 'bespoke' -%}
+    {%- assign schema_desc = schema_desc | append: ' Made-to-order bespoke design handcrafted over 12–18 days at Meenu Label Mohali Atelier.' -%}
+  {%- endif -%}
+  {%- assign schema_sku = schema_v.sku | default: '' -%}
+  {%- if schema_sku == blank -%}
+    {%- assign schema_sku = product.id | append: '' -%}
+  {%- endif -%}
+  {%- assign schema_prod_url = 'https://meenulabel.com' | append: product.url -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "image": [
+    {%- if product.images.size > 0 -%}
+      {%- for img in product.images -%}
+        {%- assign abs_img = img | image_url: width: 1200 -%}
+        {%- unless abs_img contains 'http' -%}{%- assign abs_img = 'https:' | append: abs_img -%}{%- endunless -%}
+        {{ abs_img | json }}{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    {%- else -%}
+      {{ schema_logo_url | json }}
+    {%- endif -%}
+  ],
+  "description": {{ schema_desc | json }},
+  "sku": {{ schema_sku | json }},
+  "url": {{ schema_prod_url | json }},
+  "brand": {
+    "@type": "Brand",
+    "name": "Meenu Label"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": {{ schema_prod_url | json }},
+    "priceCurrency": "INR",
+    "price": {{ schema_price_num | json }},
+    "priceValidUntil": {{ schema_price_valid_until | json }},
+    "itemCondition": "https://schema.org/NewCondition",
+    {%- if template.suffix == 'bespoke' -%}
+    "availability": "https://schema.org/PreOrder",
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "0",
+        "currency": "INR"
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "IN"
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 14,
+          "maxValue": 18,
+          "unitCode": "DAY"
+        },
+        "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 2,
+          "maxValue": 4,
+          "unitCode": "DAY"
+        }
+      }
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "IN",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnNotPermitted",
+      "merchantReturnLink": "https://meenulabel.com/policies/refund-policy"
+    },
+    {%- else -%}
+    "availability": {%- if schema_v.available -%}"https://schema.org/InStock"{%- else -%}"https://schema.org/OutOfStock"{%- endif -%},
+    "shippingDetails": {
+      "@type": "OfferShippingDetails",
+      "shippingRate": {
+        "@type": "MonetaryAmount",
+        "value": "0",
+        "currency": "INR"
+      },
+      "shippingDestination": {
+        "@type": "DefinedRegion",
+        "addressCountry": "IN"
+      },
+      "deliveryTime": {
+        "@type": "ShippingDeliveryTime",
+        "handlingTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 0,
+          "maxValue": 1,
+          "unitCode": "DAY"
+        },
+        "transitTime": {
+          "@type": "QuantitativeValue",
+          "minValue": 2,
+          "maxValue": 5,
+          "unitCode": "DAY"
+        }
+      }
+    },
+    "hasMerchantReturnPolicy": {
+      "@type": "MerchantReturnPolicy",
+      "applicableCountry": "IN",
+      "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+      "merchantReturnDays": 7,
+      "returnMethod": "https://schema.org/ReturnByMail",
+      "returnFees": "https://schema.org/FreeReturn",
+      "merchantReturnLink": "https://meenulabel.com/policies/refund-policy"
+    },
+    {%- endif -%}
+    "seller": {
+      "@type": "Organization",
+      "@id": "https://meenulabel.com/#organization",
+      "name": "Meenu Label"
+    }
+  }
+}
+</script>
+{%- endif -%}
+
+{%- if template.name == 'collection' or template.name == 'product' or template.name == 'page' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://meenulabel.com/"
+    }
+    {%- if template.name == 'collection' and collection != blank -%}
+      {%- assign schema_col_url = 'https://meenulabel.com' | append: collection.url -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ collection.title | json }},
+      "item": {{ schema_col_url | json }}
+    }
+    {%- elsif template.name == 'product' and product != blank -%}
+      {%- assign bc_name = 'All Silhouettes' -%}
+      {%- assign bc_path = '/collections/all' -%}
+      {%- if template.suffix == 'bespoke' -%}
+        {%- assign bc_name = 'Bespoke Atelier' -%}
+        {%- assign bc_path = '/pages/bespoke' -%}
+      {%- else -%}
+        {%- assign found_bc_col = blank -%}
+        {%- for col in product.collections -%}
+          {%- if col.handle != 'frontpage' and col.handle != 'all' and found_bc_col == blank -%}
+            {%- assign found_bc_col = col -%}
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if found_bc_col != blank -%}
+          {%- assign bc_name = found_bc_col.title -%}
+          {%- assign bc_path = found_bc_col.url -%}
+        {%- endif -%}
+      {%- endif -%}
+      {%- assign bc_parent_url = 'https://meenulabel.com' | append: bc_path -%}
+      {%- assign bc_prod_url = 'https://meenulabel.com' | append: product.url -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ bc_name | json }},
+      "item": {{ bc_parent_url | json }}
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": {{ product.title | json }},
+      "item": {{ bc_prod_url | json }}
+    }
+    {%- elsif template.name == 'page' and page != blank -%}
+      {%- assign bc_page_title = page.title -%}
+      {%- if page.handle == 'bespoke' -%}
+        {%- assign bc_page_title = 'Bespoke Atelier' -%}
+      {%- endif -%}
+      {%- assign bc_page_url = 'https://meenulabel.com' | append: page.url -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ bc_page_title | json }},
+      "item": {{ bc_page_url | json }}
+    }
+    {%- endif -%}
+  ]
+}
+</script>
+{%- endif -%}
+
+{%- if template.name == 'collection' and collection != blank -%}
+  {%- assign schema_col_abs_url = 'https://meenulabel.com' | append: collection.url -%}
+  {%- assign schema_col_desc = collection.description | strip_html | strip_newlines | strip -%}
+  {%- if schema_col_desc == blank -%}
+    {%- assign schema_col_desc = collection.title | append: ' — Handcrafted contemporary Indian couture and pret by Meenu Label, Mohali.' -%}
+  {%- endif -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ collection.title | json }},
+  "description": {{ schema_col_desc | json }},
+  "url": {{ schema_col_abs_url | json }},
+  "mainEntity": {
+    "@type": "ItemList",
+    "numberOfItems": {{ collection.products_count | default: collection.products.size }},
+    "itemListElement": [
+      {%- for prod in collection.products limit: 24 -%}
+        {%- assign item_abs_url = 'https://meenulabel.com' | append: prod.url -%}
+      {
+        "@type": "ListItem",
+        "position": {{ forloop.index }},
+        "name": {{ prod.title | json }},
+        "url": {{ item_abs_url | json }}
+      }{% unless forloop.last %},{% endunless %}
+      {%- endfor -%}
+    ]
+  }
+}
+</script>
+{%- endif -%}
+
+{%- if template.name == 'page' and page.handle == 'bespoke' -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Can I commission my own design or choose from Meenu Label's embroidery archives?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. You can select from our hand-embroidered wooden adda designs (zardozi, dabka, resham floral, cut-work jaali, or ghera borders) or share your own inspiration photo or sketch for custom crafting."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I choose and approve pure silk fabrics and custom dye shades?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "All bespoke pieces are hand-dyed to order at our Mohali atelier on pure Chanderi, mulberry silk, organza, and crepe. Before stitching starts, we share a live natural-daylight video on WhatsApp for your shade approval."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need a measuring tape to provide custom sizing (XS–5XL)?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No measuring tape is needed. With our zero-tape flat suit method, you simply send measurements from an existing well-fitting outfit laid flat—or consult our stylist for custom sizing from XS to 5XL."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is the booking advance and delivery timeline for bespoke orders?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Commissions are confirmed with a 50% studio advance after design and shade finalization. Each bespoke outfit takes 12–18 days of hand-crafting with karigar progress clips shared prior to express dispatch."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I start a private Bespoke Atelier consultation?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Submit the Private Consultation Brief on our Bespoke Atelier page or message our Mohali & Chandigarh concierge directly on WhatsApp at +91-85116-16133."
+      }
+    }
+  ]
+}
+</script>
+{%- endif -%}
