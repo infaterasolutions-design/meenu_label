@@ -23,7 +23,7 @@
     {%- endcapture -%}
     {%- assign seo_title = seo_title | strip -%}
 
-    {%- assign seo_description = page_description | strip_html | strip_newlines | strip -%}
+    {%- assign seo_description = page_description | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | strip -%}
     {%- if seo_description == blank -%}
       {%- if template.name == 'index' -%}
         {%- assign seo_description = "Explore Meenu Label's handcrafted Chanderi silk festive suits, co-ord sets, and Mohali Bespoke Atelier bridal lehengas. Free pan-India shipping & COD." -%}
