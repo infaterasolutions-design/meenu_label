@@ -71,7 +71,7 @@
 {%- if template.name == 'product' and product != blank -%}
   {%- assign schema_v = product.selected_or_first_available_variant -%}
   {%- assign schema_price_num = schema_v.price | default: product.price | divided_by: 100.0 | round: 2 -%}
-  {%- assign schema_desc = product.description | strip_html | strip_newlines | strip -%}
+  {%- assign schema_desc = product.description | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: 'pure Pure', 'Pure' | replace: 'Pure Pure', 'Pure' | replace: 'pure pure', 'pure' | strip -%}
   {%- if schema_desc == blank -%}
     {%- assign schema_desc = product.title | append: ' — handcrafted in Mohali Atelier by Meenu Label.' -%}
   {%- endif -%}

@@ -8,22 +8,43 @@
     <link rel="canonical" href="{{ canonical_url }}">
 
     {%- capture seo_title -%}
+      {%- assign clean_page_title = page_title | strip -%}
       {%- if template.name == 'index' -%}
-        {%- assign clean_page_title = page_title | strip -%}
         {%- if clean_page_title == blank or clean_page_title == shop.name or clean_page_title == 'Meenu Label' -%}
           Meenu Label &mdash; Luxury Indian Pret, Festive Suits &amp; Bespoke Couture
         {%- else -%}
           {{ clean_page_title | escape }}
         {%- endif -%}
-      {%- elsif page_title contains shop.name or page_title contains 'Meenu Label' -%}
-        {{ page_title | escape }}
+      {%- elsif template.name == 'page' and page.handle == 'bespoke' -%}
+        Bespoke Bridal &amp; Custom Suit Atelier in Mohali | Meenu Label
+      {%- elsif template.name == 'collection' and collection != blank -%}
+        {%- if collection.handle == 'festive-suits' -%}
+          Handcrafted Chanderi Festive Suits Chandigarh | Meenu Label
+        {%- else -%}
+          {%- capture col_title_candidate -%}
+            {%- if clean_page_title contains shop.name or clean_page_title contains 'Meenu Label' -%}
+              {{ clean_page_title }}
+            {%- else -%}
+              {{ clean_page_title }} • {{ shop.name }}
+            {%- endif -%}
+          {%- endcapture -%}
+          {%- assign col_title_candidate = col_title_candidate | strip -%}
+          {%- if col_title_candidate.size < 40 -%}
+            {%- assign col_base = collection.title | default: clean_page_title | strip -%}
+            {{ col_base | escape }} &mdash; Handcrafted Pret Collection | {{ shop.name | escape }}
+          {%- else -%}
+            {{ col_title_candidate | escape }}
+          {%- endif -%}
+        {%- endif -%}
+      {%- elsif clean_page_title contains shop.name or clean_page_title contains 'Meenu Label' -%}
+        {{ clean_page_title | escape }}
       {%- else -%}
-        {{ page_title | escape }} &bull; {{ shop.name | escape }}
+        {{ clean_page_title | escape }} &bull; {{ shop.name | escape }}
       {%- endif -%}
     {%- endcapture -%}
     {%- assign seo_title = seo_title | strip -%}
 
-    {%- assign seo_description = page_description | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | strip -%}
+    {%- assign seo_description = page_description | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: 'pure Pure', 'Pure' | replace: 'Pure Pure', 'Pure' | replace: 'pure pure', 'pure' | strip -%}
     {%- if seo_description == blank -%}
       {%- if template.name == 'index' -%}
         {%- assign seo_description = "Explore Meenu Label's handcrafted Chanderi silk festive suits, co-ord sets, and Mohali Bespoke Atelier bridal lehengas. Free pan-India shipping & COD." -%}
