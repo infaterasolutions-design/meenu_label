@@ -185,7 +185,8 @@
 }
 </style>
 <section class="snitch-hero-section">
-  <h1 class="sr-only-heading">{{ section.settings.seo_h1 | strip | default: 'Meenu Label — Luxury Indian Pret, Festive Chanderi Suits & Bespoke Atelier in Mohali & Chandigarh' | escape }}</h1>
+  {%- assign hero_seo_h1 = section.settings.seo_h1 | strip -%}
+  <h1 class="sr-only-heading">{% if hero_seo_h1 != blank %}{{ hero_seo_h1 | escape }}{% else %}Meenu Label — Luxury Indian Pret, Festive Chanderi Suits &amp; Bespoke Atelier in Mohali &amp; Chandigarh{% endif %}</h1>
   <div class="snitch-hero-viewport" id="heroSlider">
     <div class="snitch-track" id="sliderTrack" data-slide-count="{{ slide_count }}">
       

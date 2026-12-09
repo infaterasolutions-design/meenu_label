@@ -11,7 +11,9 @@
   "sections": {
     "hero": {
       "type": "hero-editorial",
-      "settings": {}
+      "settings": {
+        "seo_h1": "Meenu Label — Luxury Indian Pret, Festive Chanderi Suits & Bespoke Atelier in Mohali & Chandigarh"
+      }
     },
     "campaign_edit": {
       "type": "campaign-edit",
