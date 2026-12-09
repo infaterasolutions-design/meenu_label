@@ -196,6 +196,13 @@
     margin: 0;
     line-height: 1.5;
   }
+  .bespoke-hero-top-cta-wrap {
+    margin-top: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
   .bespoke-takeaway-list {
     list-style: none;
     padding: 0;
@@ -1327,7 +1334,16 @@
         <h1 class="bespoke-h1" id="bespoke-hero-h1-{{ section.id }}">
           CRAFTED FOR ONE WOMAN <span class="bespoke-h1-accent">at a Time</span>
         </h1>
-        <p class="bespoke-hero-sub">{{ section.settings.hero_subtitle | default: 'No Add to Cart — Every Piece Custom Dyed & Embroidered to Commission' }}</p>
+        {%- assign bespoke_hero_sub = section.settings.hero_subtitle | strip -%}
+        {%- if bespoke_hero_sub == blank or bespoke_hero_sub contains 'No Add to Cart' -%}
+          {%- assign bespoke_hero_sub = 'Bespoke Couture Made to Order — Custom Dyed & Hand-Embroidered to Your Exact Fit' -%}
+        {%- endif -%}
+        <p class="bespoke-hero-sub">{{ bespoke_hero_sub | escape }}</p>
+        <div class="bespoke-hero-top-cta-wrap">
+          <a href="#bespoke-design-vault" class="bespoke-btn-dark bespoke-hero-top-cta">
+            EXPLORE EMBROIDERY DESIGNS &rarr;
+          </a>
+        </div>
       </div>
 
       <!-- Spoken Influencer Walkthrough Player (Left on Desktop, Second on Mobile) -->
