@@ -1,0 +1,349 @@
+{%- assign journal_title = 'Atelier Journal' -%}
+{%- if blog != blank and blog.title != blank and blog.title != 'News' -%}
+  {%- assign journal_title = blog.title -%}
+{%- endif -%}
+{%- assign journal_url = blog.url | default: '/blogs/news' -%}
+{%- assign article_abs_url = 'https://meenulabel.com' | append: article.url -%}
+
+<style>
+  .ml-article-wrap {
+    background: #FAF8F5;
+    color: #141210;
+    padding: 32px 20px 100px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .ml-article-inner {
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .ml-article-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: #7A7267;
+    margin-bottom: 26px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E8E2D8;
+  }
+  .ml-article-breadcrumb a {
+    color: #7A7267;
+    text-decoration: none;
+  }
+  .ml-article-breadcrumb a:hover {
+    color: #141210;
+  }
+  .ml-article-breadcrumb-curr {
+    color: #141210;
+  }
+  .ml-article-meta {
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #9E7D47;
+    margin-bottom: 12px;
+  }
+  .ml-article-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(30px, 4.2vw, 46px);
+    font-weight: 600;
+    line-height: 1.16;
+    color: #141210;
+    margin: 0 0 24px;
+  }
+  .ml-article-hero-img-wrap {
+    margin: 0 0 32px;
+    border: 1px solid #E8E2D8;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #F3EFE8;
+  }
+  .ml-article-hero-img {
+    width: 100%;
+    height: auto;
+    max-height: 540px;
+    object-fit: cover;
+    display: block;
+  }
+  .ml-article-content {
+    font-size: 15.5px;
+    line-height: 1.82;
+    color: #2B2723;
+  }
+  .ml-article-content h2,
+  .ml-article-content h3 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    color: #141210;
+    margin: 28px 0 12px;
+    line-height: 1.25;
+  }
+  .ml-article-content h2 { font-size: 28px; }
+  .ml-article-content h3 { font-size: 22px; }
+  .ml-article-content p {
+    margin: 0 0 18px;
+  }
+  .ml-article-content blockquote {
+    margin: 24px 0;
+    padding: 16px 20px;
+    background: #F3EFE8;
+    border-left: 2px solid #9E7D47;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 20px;
+    line-height: 1.5;
+    color: #141210;
+  }
+  .ml-article-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 18px 0;
+    border: 1px solid #E8E2D8;
+  }
+  .ml-article-content ul,
+  .ml-article-content ol {
+    padding-left: 22px;
+    margin: 0 0 18px;
+  }
+  .ml-article-content li {
+    margin-bottom: 8px;
+  }
+  .ml-article-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid #E8E2D8;
+  }
+  .ml-article-tag-pill {
+    padding: 6px 13px;
+    border: 1px solid #E8E2D8;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #5A534A;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .ml-article-share-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 24px;
+    padding: 16px 0;
+    border-top: 1px solid #E8E2D8;
+    border-bottom: 1px solid #E8E2D8;
+  }
+  .ml-article-back-link {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: #141210;
+    text-decoration: none;
+  }
+  .ml-article-share-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .ml-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border: 1px solid #E8E2D8;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #141210;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.2s ease;
+  }
+  .ml-share-btn:hover {
+    border-color: #9E7D47;
+  }
+  .ml-article-luxury-cta {
+    margin-top: 40px;
+    padding: 28px 26px;
+    background: #F3EFE8;
+    border: 1px solid #E8E2D8;
+    border-left: 2px solid #9E7D47;
+    border-radius: 10px;
+  }
+  .ml-article-cta-eyebrow {
+    display: block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9E7D47;
+    margin-bottom: 8px;
+  }
+  .ml-article-cta-heading {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(24px, 3vw, 30px);
+    font-weight: 600;
+    color: #141210;
+    margin: 0 0 8px;
+    line-height: 1.2;
+  }
+  .ml-article-cta-heading em {
+    font-style: italic;
+    color: #9E7D47;
+  }
+  .ml-article-cta-copy {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #5A534A;
+    margin: 0 0 18px;
+  }
+  .ml-article-cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ml-article-btn-dark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px;
+    background: #141210;
+    color: #FAF8F5;
+    border: 1px solid #141210;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .ml-article-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 22px;
+    background: #FAF8F5;
+    color: #141210;
+    border: 1px solid #9E7D47;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  @media (max-width: 639px) {
+    .ml-article-wrap {
+      padding: 18px 16px 96px;
+    }
+    .ml-article-content {
+      font-size: 15px;
+    }
+    .ml-article-luxury-cta {
+      padding: 22px 18px;
+    }
+    .ml-article-cta-row a {
+      width: 100%;
+    }
+  }
+</style>
+
+<article class="ml-article-wrap" aria-labelledby="ml-article-title">
+  <div class="ml-article-inner">
+    <nav class="ml-article-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{ journal_url }}">{{ journal_title | escape }}</a>
+      <span aria-hidden="true">/</span>
+      <span class="ml-article-breadcrumb-curr">{{ article.title | escape }}</span>
+    </nav>
+
+    <div class="ml-article-meta">
+      {{ article.tags.first | default: journal_title | escape }}
+      &bull; {{ article.published_at | date: '%B %d, %Y' }}
+      &bull; By {{ article.author | default: 'Meenu Label' | escape }}
+    </div>
+
+    <h1 class="ml-article-title" id="ml-article-title">{{ article.title | escape }}</h1>
+
+    {%- if article.image != blank -%}
+      <div class="ml-article-hero-img-wrap">
+        <img
+          src="{{ article.image | image_url: width: 1400 }}"
+          alt="{{ article.image.alt | default: article.title | escape }}"
+          class="ml-article-hero-img"
+          width="1400"
+          height="933"
+          loading="eager"
+          fetchpriority="high"
+          decoding="async">
+      </div>
+    {%- endif -%}
+
+    <div class="ml-article-content">
+      {{ article.content }}
+    </div>
+
+    {%- if article.tags.size > 0 -%}
+      <div class="ml-article-tags">
+        {%- for tag in article.tags -%}
+          <a href="{{ journal_url }}/tagged/{{ tag | handle }}" class="ml-article-tag-pill">{{ tag | escape }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    <div class="ml-article-share-bar">
+      <a href="{{ journal_url }}" class="ml-article-back-link">&larr; Back to {{ journal_title | escape }}</a>
+      <div class="ml-article-share-actions">
+        <a
+          href="https://wa.me/?text={{ article.title | append: ' — ' | append: article_abs_url | url_encode }}"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ml-share-btn">
+          Share on WhatsApp &rarr;
+        </a>
+        <button
+          type="button"
+          class="ml-share-btn"
+          onclick="if(navigator.clipboard){navigator.clipboard.writeText(window.location.href);this.textContent='Link Copied';}">
+          Copy Link
+        </button>
+      </div>
+    </div>
+
+    <section class="ml-article-luxury-cta" aria-label="Explore Meenu Label Collections">
+      <span class="ml-article-cta-eyebrow">Mohali &amp; Chandigarh Atelier</span>
+      <h2 class="ml-article-cta-heading">Experience the Craft &mdash; <em>Pret or Bespoke</em></h2>
+      <p class="ml-article-cta-copy">
+        Discover ready-to-dispatch handcrafted Chanderi festive suits or commission a custom-dyed silhouette embroidered to your exact measurements.
+      </p>
+      <div class="ml-article-cta-row">
+        <a href="/collections/festive-suits" class="ml-article-btn-dark">Shop Festive Suits &rarr;</a>
+        <a href="/pages/bespoke" class="ml-article-btn-outline">Explore Bespoke Atelier &rarr;</a>
+      </div>
+    </section>
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Atelier Journal Article",
+  "settings": []
+}
+{% endschema %}

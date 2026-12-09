@@ -21,6 +21,13 @@
       </ul>
     </div>
 
+    {%- assign journal_url = '/blogs/news' -%}
+    {%- if blogs['atelier-journal'] != blank -%}
+      {%- assign journal_url = blogs['atelier-journal'].url -%}
+    {%- elsif blogs['news'] != blank -%}
+      {%- assign journal_url = blogs['news'].url -%}
+    {%- endif -%}
+
     <div class="footer-col">
       <h4>Client Care</h4>
       <ul>
@@ -28,6 +35,7 @@
         <li><a href="https://wa.me/918511616133" target="_blank">&#128666; Track Shipment</a></li>
         <li><a href="https://wa.me/918511616133" target="_blank">&#128100; VIP Atelier Concierge</a></li>
         <li><a href="/pages/about-us">About Us (Our Story)</a></li>
+        <li><a href="{{ journal_url }}">Atelier Journal</a></li>
         <li><a href="/policies/shipping-policy">Shipping &amp; Delivery Policy</a></li>
         <li><a href="/policies/refund-policy">7-Day Exchange &amp; Returns</a></li>
         <li><a href="/policies/privacy-policy">Privacy Policy</a></li>

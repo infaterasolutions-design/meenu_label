@@ -197,7 +197,7 @@
 </script>
 {%- endif -%}
 
-{%- if template.name == 'collection' or template.name == 'product' or template.name == 'page' -%}
+{%- if template.name == 'collection' or template.name == 'product' or template.name == 'page' or template.name == 'blog' or template.name == 'article' -%}
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -261,8 +261,121 @@
       "name": {{ bc_page_title | json }},
       "item": {{ bc_page_url | json }}
     }
+    {%- elsif template.name == 'blog' and blog != blank -%}
+      {%- assign bc_blog_title = 'Atelier Journal' -%}
+      {%- if blog.title != blank and blog.title != 'News' -%}
+        {%- assign bc_blog_title = blog.title -%}
+      {%- endif -%}
+      {%- assign bc_blog_url = 'https://meenulabel.com' | append: blog.url -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ bc_blog_title | json }},
+      "item": {{ bc_blog_url | json }}
+    }
+    {%- elsif template.name == 'article' and article != blank -%}
+      {%- assign bc_art_blog_title = 'Atelier Journal' -%}
+      {%- if blog != blank and blog.title != blank and blog.title != 'News' -%}
+        {%- assign bc_art_blog_title = blog.title -%}
+      {%- endif -%}
+      {%- assign bc_art_blog_path = blog.url | default: '/blogs/news' -%}
+      {%- assign bc_art_blog_url = 'https://meenulabel.com' | append: bc_art_blog_path -%}
+      {%- assign bc_art_url = 'https://meenulabel.com' | append: article.url -%}
+    ,{
+      "@type": "ListItem",
+      "position": 2,
+      "name": {{ bc_art_blog_title | json }},
+      "item": {{ bc_art_blog_url | json }}
+    },
+    {
+      "@type": "ListItem",
+      "position": 3,
+      "name": {{ article.title | json }},
+      "item": {{ bc_art_url | json }}
+    }
     {%- endif -%}
   ]
+}
+</script>
+{%- endif -%}
+
+{%- if template.name == 'blog' and blog != blank -%}
+  {%- assign schema_blog_title = 'Atelier Journal' -%}
+  {%- if blog.title != blank and blog.title != 'News' -%}
+    {%- assign schema_blog_title = blog.title -%}
+  {%- endif -%}
+  {%- assign schema_blog_abs_url = 'https://meenulabel.com' | append: blog.url -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Blog",
+  "@id": {{ schema_blog_abs_url | json }},
+  "name": {{ schema_blog_title | json }},
+  "description": "Atelier Journal by Meenu Label — craft notes on pure handloom Chanderi weaves, wooden adda embroidery, and bespoke Indian couture from Mohali & Chandigarh.",
+  "url": {{ schema_blog_abs_url | json }},
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://meenulabel.com/#organization",
+    "name": "Meenu Label"
+  }
+  {%- if blog.articles_count > 0 -%}
+  ,"blogPost": [
+    {%- for post in blog.articles limit: 10 -%}
+      {%- assign post_abs_url = 'https://meenulabel.com' | append: post.url -%}
+      {
+        "@type": "BlogPosting",
+        "headline": {{ post.title | json }},
+        "url": {{ post_abs_url | json }},
+        "datePublished": {{ post.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }}
+      }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ]
+  {%- endif -%}
+}
+</script>
+{%- endif -%}
+
+{%- if template.name == 'article' and article != blank -%}
+  {%- assign schema_art_url = 'https://meenulabel.com' | append: article.url -%}
+  {%- assign schema_art_desc = article.excerpt_or_content | strip_html | strip_newlines | strip | truncate: 220 -%}
+  {%- if schema_art_desc == blank -%}
+    {%- assign schema_art_desc = article.title | append: ' — Atelier Journal story by Meenu Label.' -%}
+  {%- endif -%}
+  {%- assign schema_art_img = schema_hero_image_url -%}
+  {%- if article.image != blank -%}
+    {%- assign schema_art_img = article.image | image_url: width: 1200 -%}
+    {%- unless schema_art_img contains 'http' -%}
+      {%- assign schema_art_img = 'https:' | append: schema_art_img -%}
+    {%- endunless -%}
+  {%- endif -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": {{ article.title | json }},
+  "description": {{ schema_art_desc | json }},
+  "image": [{{ schema_art_img | json }}],
+  "datePublished": {{ article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "dateModified": {{ article.updated_at | default: article.published_at | date: '%Y-%m-%dT%H:%M:%S%z' | json }},
+  "author": {
+    "@type": "Organization",
+    "name": "Meenu Label",
+    "url": "https://meenulabel.com"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": "https://meenulabel.com/#organization",
+    "name": "Meenu Label",
+    "logo": {
+      "@type": "ImageObject",
+      "url": {{ schema_logo_url | json }}
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": {{ schema_art_url | json }}
+  },
+  "url": {{ schema_art_url | json }}
 }
 </script>
 {%- endif -%}

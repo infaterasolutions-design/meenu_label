@@ -36,6 +36,14 @@
             {{ col_title_candidate | escape }}
           {%- endif -%}
         {%- endif -%}
+      {%- elsif template.name == 'blog' -%}
+        {%- if clean_page_title == blank or clean_page_title == 'News' or clean_page_title == 'Atelier Journal' -%}
+          Atelier Journal &mdash; Craft Notes &amp; Couture Stories | Meenu Label
+        {%- elsif clean_page_title contains shop.name or clean_page_title contains 'Meenu Label' -%}
+          {{ clean_page_title | escape }}
+        {%- else -%}
+          {{ clean_page_title | escape }} &mdash; Atelier Journal | {{ shop.name | escape }}
+        {%- endif -%}
       {%- elsif clean_page_title contains shop.name or clean_page_title contains 'Meenu Label' -%}
         {{ clean_page_title | escape }}
       {%- else -%}
@@ -52,6 +60,8 @@
         {%- assign seo_description = "Commission custom-dyed Chanderi silk suits and hand-embroidered wooden adda lehengas at Meenu Label's Mohali & Chandigarh Bespoke Atelier." -%}
       {%- elsif template.name == 'collection' and collection != blank -%}
         {%- assign seo_description = collection.title | append: " handcrafted by Meenu Label in Chandigarh & Mohali. Pure silk blends, artisan embroidery, 7-day size exchange & free pan-India shipping." -%}
+      {%- elsif template.name == 'blog' -%}
+        {%- assign seo_description = "Stories from Meenu Label's Mohali & Chandigarh atelier — exploring pure handloom Chanderi weaves, zardozi motifs, and bespoke bridal styling." -%}
       {%- elsif template.name == 'product' and product != blank -%}
         {%- assign seo_description = product.title | append: " handcrafted by Meenu Label. Explore pure fabrics, tailored silhouettes, COD & extra UPI savings with free pan-India delivery." -%}
       {%- else -%}
@@ -66,6 +76,8 @@
     {%- assign og_image_url = '' -%}
     {%- if template.name == 'product' and product.featured_image != blank -%}
       {%- assign og_image_url = product.featured_image | image_url: width: 1200 -%}
+    {%- elsif template.name == 'article' and article.image != blank -%}
+      {%- assign og_image_url = article.image | image_url: width: 1200 -%}
     {%- elsif template.name == 'collection' and collection.image != blank -%}
       {%- assign og_image_url = collection.image | image_url: width: 1200 -%}
     {%- else -%}

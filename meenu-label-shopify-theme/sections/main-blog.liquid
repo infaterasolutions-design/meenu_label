@@ -1,0 +1,427 @@
+{%- assign journal_title = 'Atelier Journal' -%}
+{%- if blog != blank and blog.title != blank and blog.title != 'News' -%}
+  {%- assign journal_title = blog.title -%}
+{%- endif -%}
+
+<style>
+  .ml-blog-wrap {
+    background: #FAF8F5;
+    color: #141210;
+    padding: 36px 24px 96px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .ml-blog-inner {
+    max-width: 1240px;
+    margin: 0 auto;
+  }
+  .ml-blog-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #7A7267;
+    margin-bottom: 24px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #E8E2D8;
+  }
+  .ml-blog-breadcrumb a {
+    color: #7A7267;
+    text-decoration: none;
+  }
+  .ml-blog-breadcrumb a:hover {
+    color: #141210;
+  }
+  .ml-blog-breadcrumb-curr {
+    color: #141210;
+  }
+  .ml-blog-header {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 38px;
+  }
+  .ml-blog-eyebrow {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #9E7D47;
+    margin-bottom: 10px;
+  }
+  .ml-blog-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(32px, 4.4vw, 50px);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    color: #141210;
+    margin: 0 0 12px;
+  }
+  .ml-blog-title-accent {
+    font-style: italic;
+    font-weight: 500;
+    color: #9E7D47;
+  }
+  .ml-blog-sub {
+    font-size: 14px;
+    line-height: 1.65;
+    color: #5A534A;
+    margin: 0;
+  }
+  .ml-blog-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin: 0 0 36px;
+  }
+  .ml-blog-tag {
+    display: inline-block;
+    padding: 8px 16px;
+    border: 1px solid #E8E2D8;
+    border-radius: 999px;
+    background: #FFFFFF;
+    color: #141210;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s ease;
+  }
+  .ml-blog-tag:hover,
+  .ml-blog-tag.is-active {
+    background: #141210;
+    color: #FAF8F5;
+    border-color: #141210;
+  }
+  .ml-blog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 26px;
+  }
+  .ml-journal-card {
+    background: #FFFFFF;
+    border: 1px solid #E8E2D8;
+    border-radius: 10px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+  .ml-journal-card:hover {
+    border-color: #9E7D47;
+    transform: translateY(-2px);
+  }
+  .ml-journal-media {
+    display: block;
+    position: relative;
+    aspect-ratio: 4 / 3;
+    background: #F3EFE8;
+    overflow: hidden;
+    border-bottom: 1px solid #E8E2D8;
+  }
+  .ml-journal-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.45s ease;
+  }
+  .ml-journal-card:hover .ml-journal-media img {
+    transform: scale(1.03);
+  }
+  .ml-journal-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 20px;
+    color: #9E7D47;
+    letter-spacing: 0.04em;
+  }
+  .ml-journal-body {
+    padding: 22px 22px 24px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .ml-journal-meta {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #9E7D47;
+    margin-bottom: 10px;
+  }
+  .ml-journal-card-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 23px;
+    font-weight: 600;
+    line-height: 1.22;
+    color: #141210;
+    margin: 0 0 10px;
+  }
+  .ml-journal-card-title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .ml-journal-card-title a:hover {
+    color: #9E7D47;
+  }
+  .ml-journal-excerpt {
+    font-size: 13px;
+    line-height: 1.6;
+    color: #5A534A;
+    margin: 0 0 18px;
+    flex: 1;
+  }
+  .ml-journal-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #141210;
+    text-decoration: none;
+    border-bottom: 1px solid #9E7D47;
+    padding-bottom: 3px;
+    align-self: flex-start;
+    transition: color 0.2s ease;
+  }
+  .ml-journal-cta:hover {
+    color: #9E7D47;
+  }
+  .ml-blog-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 44px;
+  }
+  .ml-blog-page-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 12px;
+    border: 1px solid #E8E2D8;
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: #141210;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+  .ml-blog-page-link.is-current {
+    background: #141210;
+    color: #FAF8F5;
+    border-color: #141210;
+  }
+  .ml-blog-empty {
+    background: #F3EFE8;
+    border: 1px solid #E8E2D8;
+    border-radius: 10px;
+    padding: 48px 28px;
+    text-align: center;
+    max-width: 740px;
+    margin: 0 auto;
+  }
+  .ml-blog-empty-title {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: clamp(26px, 3vw, 34px);
+    font-weight: 600;
+    color: #141210;
+    margin: 0 0 12px;
+  }
+  .ml-blog-empty-copy {
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #5A534A;
+    max-width: 560px;
+    margin: 0 auto 24px;
+  }
+  .ml-blog-empty-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .ml-btn-charcoal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 24px;
+    background: #141210;
+    color: #FAF8F5;
+    border: 1px solid #141210;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  .ml-btn-outline {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 24px;
+    background: #FAF8F5;
+    color: #141210;
+    border: 1px solid #9E7D47;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+  @media (max-width: 1023px) {
+    .ml-blog-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+  }
+  @media (max-width: 639px) {
+    .ml-blog-wrap {
+      padding: 20px 16px 88px;
+    }
+    .ml-blog-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .ml-journal-body {
+      padding: 18px 18px 20px;
+    }
+    .ml-blog-empty {
+      padding: 36px 20px;
+    }
+    .ml-blog-empty-actions a {
+      width: 100%;
+    }
+  }
+</style>
+
+<section class="ml-blog-wrap" aria-labelledby="ml-blog-heading">
+  <div class="ml-blog-inner">
+    <nav class="ml-blog-breadcrumb" aria-label="Breadcrumb">
+      <a href="/">Home</a>
+      <span aria-hidden="true">/</span>
+      <span class="ml-blog-breadcrumb-curr">{{ journal_title | escape }}</span>
+    </nav>
+
+    <header class="ml-blog-header">
+      <span class="ml-blog-eyebrow">Atelier Journal &bull; Craftsmanship &amp; Couture Notes</span>
+      <h1 class="ml-blog-title" id="ml-blog-heading">
+        {{ journal_title | escape }} <span class="ml-blog-title-accent">&amp; Stories</span>
+      </h1>
+      <p class="ml-blog-sub">
+        Notes from our Mohali &amp; Chandigarh wooden adda &mdash; exploring pure handloom Chanderi silks, archival zardozi motifs, and modern bridal dressing.
+      </p>
+    </header>
+
+    {%- if blog != blank and blog.all_tags.size > 0 -%}
+      <div class="ml-blog-tags" aria-label="Journal Categories">
+        <a href="{{ blog.url }}" class="ml-blog-tag{% unless current_tags %} is-active{% endunless %}">All Stories</a>
+        {%- for tag in blog.all_tags -%}
+          <a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="ml-blog-tag{% if current_tags contains tag %} is-active{% endif %}">{{ tag | escape }}</a>
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+
+    {%- if blog != blank and blog.articles_count > 0 -%}
+      {%- assign per_page = section.settings.articles_per_page | default: 9 -%}
+      {%- paginate blog.articles by per_page -%}
+        <div class="ml-blog-grid">
+          {%- for article in blog.articles -%}
+            <article class="ml-journal-card">
+              <a href="{{ article.url }}" class="ml-journal-media" aria-label="{{ article.title | escape }}">
+                {%- if article.image != blank -%}
+                  <img
+                    src="{{ article.image | image_url: width: 900 }}"
+                    alt="{{ article.image.alt | default: article.title | escape }}"
+                    width="900"
+                    height="675"
+                    loading="lazy"
+                    decoding="async">
+                {%- else -%}
+                  <div class="ml-journal-placeholder">Meenu Label Atelier</div>
+                {%- endif -%}
+              </a>
+              <div class="ml-journal-body">
+                <div class="ml-journal-meta">
+                  {{ article.tags.first | default: 'Atelier Note' | escape }} &bull; {{ article.published_at | date: '%b %d, %Y' }}
+                </div>
+                <h2 class="ml-journal-card-title">
+                  <a href="{{ article.url }}">{{ article.title | escape }}</a>
+                </h2>
+                <p class="ml-journal-excerpt">
+                  {{ article.excerpt_or_content | strip_html | strip_newlines | truncatewords: 22 | escape }}
+                </p>
+                <a href="{{ article.url }}" class="ml-journal-cta">Read Journal &rarr;</a>
+              </div>
+            </article>
+          {%- endfor -%}
+        </div>
+
+        {%- if paginate.pages > 1 -%}
+          <nav class="ml-blog-pagination" aria-label="Journal Pagination">
+            {%- if paginate.previous -%}
+              <a href="{{ paginate.previous.url }}" class="ml-blog-page-link">&larr; Prev</a>
+            {%- endif -%}
+            {%- for part in paginate.parts -%}
+              {%- if part.is_link -%}
+                <a href="{{ part.url }}" class="ml-blog-page-link">{{ part.title }}</a>
+              {%- else -%}
+                <span class="ml-blog-page-link{% if part.title == paginate.current_page %} is-current{% endif %}">{{ part.title }}</span>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if paginate.next -%}
+              <a href="{{ paginate.next.url }}" class="ml-blog-page-link">Next &rarr;</a>
+            {%- endif -%}
+          </nav>
+        {%- endif -%}
+      {%- endpaginate -%}
+    {%- else -%}
+      <div class="ml-blog-empty">
+        <span class="ml-blog-eyebrow">Mohali &amp; Chandigarh Archives</span>
+        <h2 class="ml-blog-empty-title">New Craft Stories <span class="ml-blog-title-accent">Coming Soon</span></h2>
+        <p class="ml-blog-empty-copy">
+          Our atelier karigars and designers are curating stories on hand-dyed Chanderi weaves, zardozi embroidery, and seasonal couture styling. In the meantime, explore our collections or commission a bespoke piece.
+        </p>
+        <div class="ml-blog-empty-actions">
+          <a href="/pages/bespoke" class="ml-btn-charcoal">Explore Bespoke Atelier &rarr;</a>
+          <a href="/collections/festive-suits" class="ml-btn-outline">Shop Festive Suits</a>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Atelier Journal Blog",
+  "settings": [
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "min": 3,
+      "max": 24,
+      "step": 3,
+      "label": "Articles per page",
+      "default": 9
+    }
+  ]
+}
+{% endschema %}
