@@ -377,7 +377,7 @@
                   <a href="{{ article.url }}">{{ article.title | escape }}</a>
                 </h2>
                 <p class="ml-journal-excerpt">
-                  {{ article.excerpt_or_content | strip_html | strip_newlines | truncatewords: 22 | escape }}
+                  {{ article.excerpt_or_content | replace: '</p>', '</p> ' | replace: '</div>', '</div> ' | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&nbsp;', ' ' | replace: '  ', ' ' | strip | truncatewords: 22 | escape }}
                 </p>
                 <a href="{{ article.url }}" class="ml-journal-cta">Read Journal &rarr;</a>
               </div>

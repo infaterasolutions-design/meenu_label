@@ -337,7 +337,7 @@
 
 {%- if template.name == 'article' and article != blank -%}
   {%- assign schema_art_url = 'https://meenulabel.com' | append: article.url -%}
-  {%- assign schema_art_desc = article.excerpt_or_content | replace: '</p>', '</p> ' | replace: '</div>', '</div> ' | replace: '</li>', '</li> ' | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' | strip_html | strip_newlines | replace: '  ', ' ' | replace: '  ', ' ' | strip | truncate: 220 -%}
+  {%- assign schema_art_desc = article.excerpt_or_content | replace: '</p>', '</p> ' | replace: '</div>', '</div> ' | replace: '</li>', '</li> ' | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&nbsp;', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | strip | truncate: 220 -%}
   {%- if schema_art_desc == blank -%}
     {%- assign schema_art_desc = article.title | append: ' — Atelier Journal story by Meenu Label.' -%}
   {%- endif -%}
@@ -382,7 +382,7 @@
 
 {%- if template.name == 'collection' and collection != blank -%}
   {%- assign schema_col_abs_url = 'https://meenulabel.com' | append: collection.url -%}
-  {%- assign schema_col_desc = collection.description | replace: '</p>', '</p> ' | replace: '</div>', '</div> ' | replace: '</li>', '</li> ' | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' | strip_html | strip_newlines | replace: '  ', ' ' | replace: '  ', ' ' | strip -%}
+  {%- assign schema_col_desc = collection.description | replace: '</p>', '</p> ' | replace: '</div>', '</div> ' | replace: '</li>', '</li> ' | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' | strip_html | strip_newlines | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | replace: '&nbsp;', ' ' | replace: '  ', ' ' | replace: '  ', ' ' | strip -%}
   {%- if schema_col_desc == blank -%}
     {%- assign schema_col_desc = collection.title | append: ' — Handcrafted contemporary Indian couture and pret by Meenu Label, Mohali.' -%}
   {%- endif -%}
