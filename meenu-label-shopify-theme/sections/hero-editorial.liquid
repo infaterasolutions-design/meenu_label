@@ -185,7 +185,11 @@
 }
 </style>
 <section class="snitch-hero-section">
-  <h1 class="sr-only-heading">{{ section.settings.seo_h1 | default: 'Meenu Label — Contemporary Indian Ethnic Wear, Pure Silk Suits & Bespoke Mohali Couture' }}</h1>
+  {%- assign hero_seo_h1 = section.settings.seo_h1 | strip -%}
+  {%- if hero_seo_h1 == blank -%}
+    {%- assign hero_seo_h1 = 'Meenu Label — Luxury Indian Pret, Festive Chanderi Suits & Bespoke Atelier in Mohali & Chandigarh' -%}
+  {%- endif -%}
+  <h1 class="sr-only-heading">{{ hero_seo_h1 | escape }}</h1>
   <div class="snitch-hero-viewport" id="heroSlider">
     <div class="snitch-track" id="sliderTrack" data-slide-count="{{ slide_count }}">
       
@@ -577,7 +581,7 @@
       "type": "text",
       "id": "seo_h1",
       "label": "Accessible Storefront H1",
-      "default": "Meenu Label — Contemporary Indian Ethnic Wear, Pure Silk Suits & Bespoke Mohali Couture"
+      "default": "Meenu Label — Luxury Indian Pret, Festive Chanderi Suits & Bespoke Atelier in Mohali & Chandigarh"
     }
   ]
 }

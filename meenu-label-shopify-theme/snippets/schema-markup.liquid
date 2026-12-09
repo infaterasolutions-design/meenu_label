@@ -7,6 +7,13 @@
 {%- unless schema_logo_url contains 'http' -%}
   {%- assign schema_logo_url = 'https:' | append: schema_logo_url -%}
 {%- endunless -%}
+{%- assign schema_hero_image_url = 'banner_custom_couture.jpg' | asset_url -%}
+{%- if settings.share_image != blank -%}
+  {%- assign schema_hero_image_url = settings.share_image | image_url: width: 1200 -%}
+{%- endif -%}
+{%- unless schema_hero_image_url contains 'http' -%}
+  {%- assign schema_hero_image_url = 'https:' | append: schema_hero_image_url -%}
+{%- endunless -%}
 {%- assign schema_year_next = 'now' | date: '%Y' | plus: 1 -%}
 {%- assign schema_price_valid_until = schema_year_next | append: '-12-31' -%}
 
@@ -14,14 +21,13 @@
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": ["ClothingStore", "Organization"],
+  "@type": ["Organization", "OnlineStore"],
   "@id": "https://meenulabel.com/#organization",
   "name": "Meenu Label",
   "url": "https://meenulabel.com",
   "logo": {{ schema_logo_url | json }},
-  "image": {{ schema_logo_url | json }},
+  "image": {{ schema_hero_image_url | json }},
   "telephone": "+91-85116-16133",
-  "priceRange": "₹₹–₹₹₹",
   "address": {
     "@type": "PostalAddress",
     "addressLocality": "Mohali",
@@ -31,6 +37,11 @@
   "areaServed": ["Mohali", "Chandigarh", "Punjab", "Delhi NCR", "India"],
   "sameAs": [
     "https://www.instagram.com/meenu_label/"
+    {%- if settings.social_instagram_link != blank and settings.social_instagram_link != 'https://www.instagram.com/meenu_label/' -%},{{ settings.social_instagram_link | json }}{%- endif -%}
+    {%- if settings.social_facebook_link != blank -%},{{ settings.social_facebook_link | json }}{%- endif -%}
+    {%- if settings.social_youtube_link != blank -%},{{ settings.social_youtube_link | json }}{%- endif -%}
+    {%- if settings.social_pinterest_link != blank -%},{{ settings.social_pinterest_link | json }}{%- endif -%}
+    {%- if settings.social_twitter_link != blank -%},{{ settings.social_twitter_link | json }}{%- endif -%}
   ]
 }
 </script>
