@@ -8,7 +8,7 @@
     <link rel="canonical" href="{{ canonical_url }}">
 
     {%- capture seo_title -%}
-      {%- assign clean_page_title = page_title | strip -%}
+      {%- assign clean_page_title = page_title | replace: '&amp;', '&' | replace: '&amp;', '&' | replace: '&#39;', "'" | replace: '&quot;', '"' | strip -%}
       {%- if template.name == 'index' -%}
         {%- if clean_page_title == blank or clean_page_title == shop.name or clean_page_title == 'Meenu Label' -%}
           Meenu Label &mdash; Luxury Indian Pret, Festive Suits &amp; Bespoke Couture
@@ -30,7 +30,7 @@
           {%- endcapture -%}
           {%- assign col_title_candidate = col_title_candidate | strip -%}
           {%- if col_title_candidate.size < 40 -%}
-            {%- assign col_base = collection.title | default: clean_page_title | strip -%}
+            {%- assign col_base = collection.title | default: clean_page_title | replace: '&amp;', '&' | replace: '&#39;', "'" | strip -%}
             {{ col_base | escape }} &mdash; Handcrafted Pret Collection | {{ shop.name | escape }}
           {%- else -%}
             {{ col_title_candidate | escape }}
