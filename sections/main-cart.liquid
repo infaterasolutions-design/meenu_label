@@ -252,8 +252,9 @@
                         <h4 class="crosssell-card-title">The Noor Petrol Teal Chanderi Suit</h4>
                       </div>
                       <div>
+                        {%- assign xs1 = all_products['noor-chanderi-silk-straight-kurta-suit'] -%}
                         <div class="crosssell-price-row">
-                          <span class="crosssell-price">&#8377;2,999</span>
+                          <span class="crosssell-price">{% if xs1 != blank and xs1.price > 0 %}{{ xs1.price | money_without_trailing_zeros }}{% else %}&#8377;3,999{% endif %}</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
@@ -273,8 +274,9 @@
                         <h4 class="crosssell-card-title">The Gulzar Angrakha Crepe Silk Set</h4>
                       </div>
                       <div>
+                        {%- assign xs2 = all_products['mustard-crepe-angrakha-co-ord-set'] -%}
                         <div class="crosssell-price-row">
-                          <span class="crosssell-price">&#8377;2,399</span>
+                          <span class="crosssell-price">{% if xs2 != blank and xs2.price > 0 %}{{ xs2.price | money_without_trailing_zeros }}{% else %}&#8377;2,499{% endif %}</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
@@ -294,8 +296,9 @@
                         <h4 class="crosssell-card-title">The Roohani Champagne Sharara Set</h4>
                       </div>
                       <div>
+                        {%- assign xs3 = all_products['roohani-chanderi-sharara-festive-set'] -%}
                         <div class="crosssell-price-row">
-                          <span class="crosssell-price">&#8377;3,199</span>
+                          <span class="crosssell-price">{% if xs3 != blank and xs3.price > 0 %}{{ xs3.price | money_without_trailing_zeros }}{% else %}&#8377;4,299{% endif %}</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
@@ -315,8 +318,9 @@
                         <h4 class="crosssell-card-title">The Mehr Lime Silk Blend Tunic Set</h4>
                       </div>
                       <div>
+                        {%- assign xs4 = all_products['lime-silk-v-neck-tunic-co-ord'] -%}
                         <div class="crosssell-price-row">
-                          <span class="crosssell-price">&#8377;2,499</span>
+                          <span class="crosssell-price">{% if xs4 != blank and xs4.price > 0 %}{{ xs4.price | money_without_trailing_zeros }}{% else %}&#8377;3,199{% endif %}</span>
                         </div>
                         <span class="crosssell-action-btn">VIEW SILHOUETTE</span>
                       </div>
